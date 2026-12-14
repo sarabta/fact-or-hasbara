@@ -71,7 +71,7 @@ jobs:
           SOURCE: "showcase/"
           TARGET: ${{ steps.so.outputs.showcase }}
           ARGS: "-avz --delete"
-          EXCLUDE: "/README.md"
+          EXCLUDE: "/README.md, /build_tastes.py"
 
       - name: Fetch call for contributions page (public repo)
         uses: actions/checkout@v4

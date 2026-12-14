@@ -2,31 +2,37 @@
 
 Live at https://yplus.ps/showcase/ once this folder is deployed (`.github/workflows/deploy.yml`, on every push to main).
 
-One page that presents the four interactives as four rooms, in visiting order:
+An exhibition hall the visitor walks through, standing in for the in-person showcase:
 
-1. Fact or Hasbara? (`/FactorHasbara/`)
-2. Silenced Online (`/silenced-online/`)
-3. Who Gets the Road? (`/road-access/`)
-4. One Love, Two IDs (`/TwoIDs/`, repo `sarabta/yplus-website`)
+- **Entrance**: the visitor takes a ticket and walks in (swipe, scroll, arrow keys, or the buttons on the floor).
+- **Four rooms**, each with a kiosk screen that holds a 20-second playable taste of the piece, built from the piece's own content:
+  1. Fact or Hasbara? (`/FactorHasbara/`): judge two real statements.
+  2. Silenced Online (`/silenced-online/`): publish a starter post and watch its simulated reach.
+  3. Who Gets the Road? (`/road-access/`): start the drive and meet the flying checkpoint at km 14.
+  4. One Love, Two IDs (`/TwoIDs/`, repo `sarabta/yplus-website`): choose an ID and travel the 15 km to Nour.
+- **Play the full piece** opens the real interactive inside the hall, with a "Back to the hall" bar.
+- **Exit**: the ticket with what the visitor did, share, tell your story, follow.
 
 ## Files
 
-- `index.html`: the exhibition page.
-- `data.js`: all text in EN / AR / FR / IT, the room list, links, the opening banner and the credits. Edit content here.
-- `bar.js`: the "Exhibition / Next room" bar. Each interactive loads it with `<script src="../showcase/bar.js" defer></script>`. It only appears for visitors who arrive with `?from=showcase`, so direct links to a room are unchanged.
+- `index.html`: the hall.
+- `data.js`: all exhibition text in EN / AR / FR / IT, the room list, links, the opening notice and the credits. Edit content here.
+- `tastes.js`: the content of the four tastes. **Generated**, do not edit by hand.
+- `build_tastes.py`: rebuilds `tastes.js` from the interactives' own JSON files. Run it after changing those files: `python3 showcase/build_tastes.py path/to/yplus-website`.
+- `bar.js`: a "Exhibition / Next room" bar for visitors who open a room in its own tab from the exhibition (`?from=showcase`). Each interactive loads it with `<script src="../showcase/bar.js" defer></script>`. It does nothing for direct visits or inside the hall.
 - `assets/og.png`: the image shown when the link is shared.
 
 ## How it fits with the rooms
 
-- Each room already saves its completion in the browser under `cp_toolkit_witnessed`. The exhibition reads that key to show the stamps in "Your visit". Nothing is sent anywhere.
+- Each room already saves its completion in the browser under `cp_toolkit_witnessed`. The hall reads that key to stamp the ticket. Tastes the visitor tried are kept under `cp_showcase_visit`. Nothing is sent anywhere.
 - The language chosen here is passed to each room with `?lang=`.
-- Analytics use the same GA4 property as the rooms, with the `showcase_` prefix: `view`, `room_enter`, `language_selected`, `share`, `complete`, `bar_back`, `bar_next`, `room_complete`, `done_next`.
+- Analytics use the same GA4 property as the rooms, with the `showcase_` prefix: `view`, `enter_hall`, `bay_view`, `taste_done`, `full_open`, `full_complete`, `language_selected`, `share`, plus `bar_back`, `bar_next`, `room_complete`, `done_next` from the bar.
 
 ## URL parameters
 
-`?lang=en|ar|fr|it`, `?mode=kiosk` (shared screen: hides outside links and the visit stamps, and opens the rooms in their kiosk mode).
+`?lang=en|ar|fr|it`, `?mode=kiosk` (shared screen: hides outside links, opens the rooms in their kiosk mode, and starts over for the next visitor after two idle minutes).
 
 ## Things to fill in `data.js`
 
-- `credits`: funder logos, credit line and disclaimer. The block is hidden while it is empty. Put logo files in `assets/`.
+- `credits`: funder logos, credit line and disclaimer, shown at the exit. Hidden while empty. Put logo files in `assets/`.
 - `opening`: date and registration link for a live opening, then the recording link afterwards. Hidden while empty.

@@ -5,6 +5,7 @@
   'use strict';
   var me = document.currentScript;
   if (!me || window.__cpBar) return;
+  try { if (window.top !== window.self) return; } catch (e) { return; }   /* opened inside the exhibition hall: the hall has its own way back */
   window.__cpBar = true;
 
   var q = new URLSearchParams(location.search);
