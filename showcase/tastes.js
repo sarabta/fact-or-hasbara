@@ -34,6 +34,8 @@ window.CP_TASTES = {
    "simReach": "Simulated reach",
    "simulation": "Simulation",
    "reduced": "Reduced",
+   "likes": "likes",
+   "views": "views",
    "startReach": 12400,
    "posts": [
     {
@@ -148,6 +150,8 @@ window.CP_TASTES = {
    "simReach": "الوصول المحاكى",
    "simulation": "محاكاة",
    "reduced": "منخفض",
+   "likes": "إعجاب",
+   "views": "مشاهدة",
    "startReach": 12400,
    "posts": [
     {
@@ -262,6 +266,8 @@ window.CP_TASTES = {
    "simReach": "Portée simulée",
    "simulation": "Simulation",
    "reduced": "Réduite",
+   "likes": "j’aime",
+   "views": "vues",
    "startReach": 12400,
    "posts": [
     {
@@ -376,6 +382,8 @@ window.CP_TASTES = {
    "simReach": "Reach simulata",
    "simulation": "Simulazione",
    "reduced": "Ridotta",
+   "likes": "mi piace",
+   "views": "visualizzazioni",
    "startReach": 12400,
    "posts": [
     {

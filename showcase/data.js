@@ -10,6 +10,9 @@ window.CP_SHOWCASE = {
 
   /* true: the full piece opens inside the hall. false: it opens in a new tab. */
   embed: true,
+  /* Ambient music is generated in the browser (sound.js). To play a recorded
+     track instead, put the file in assets/ and name it here, e.g. 'assets/hall.mp3'. */
+  music: '',
   /* '' = rooms are sibling folders of this one. Set a full address only for a copy hosted elsewhere. */
   siteBase: '',
 
@@ -126,6 +129,8 @@ window.CP_SHOWCASE = {
       venue: 'Showing this at an event?',
       venueLink: 'Open the shared-screen version',
       kiosk: 'Shared screen',
+      soundOn: 'Sound on',
+      soundOff: 'Sound off',
       about: 'Y+ (Yasmina) is a platform for Palestinian voices. We tell the remarkable stories of Palestinian youth, small and big.',
       creditsTitle: 'With the support of',
       barBack: 'Exhibition',
@@ -209,6 +214,8 @@ window.CP_SHOWCASE = {
       venue: 'ستعرضه في فعالية؟',
       venueLink: 'افتح نسخة الشاشة المشتركة',
       kiosk: 'شاشة مشتركة',
+      soundOn: 'الصوت يعمل',
+      soundOff: 'الصوت متوقف',
       about: 'Y+‎ (ياسمينة) منصة للصوت الفلسطيني. نروي قصص الشباب الفلسطيني المميزة، صغيرها وكبيرها.',
       creditsTitle: 'بدعم من',
       barBack: 'المعرض',
@@ -292,6 +299,8 @@ window.CP_SHOWCASE = {
       venue: 'Vous la présentez lors d’un événement ?',
       venueLink: 'Ouvrir la version écran partagé',
       kiosk: 'Écran partagé',
+      soundOn: 'Son activé',
+      soundOff: 'Son coupé',
       about: 'Y+ (Yasmina) est une plateforme pour les voix palestiniennes. Nous racontons les histoires remarquables de la jeunesse palestinienne, petites et grandes.',
       creditsTitle: 'Avec le soutien de',
       barBack: 'Exposition',
@@ -375,6 +384,8 @@ window.CP_SHOWCASE = {
       venue: 'La presenti a un evento?',
       venueLink: 'Apri la versione per schermo condiviso',
       kiosk: 'Schermo condiviso',
+      soundOn: 'Audio attivo',
+      soundOff: 'Audio disattivato',
       about: 'Y+ (Yasmina) è una piattaforma per le voci palestinesi. Raccontiamo le storie straordinarie dei giovani palestinesi, piccole e grandi.',
       creditsTitle: 'Con il sostegno di',
       barBack: 'Mostra',

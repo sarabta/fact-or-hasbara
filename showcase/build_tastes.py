@@ -64,7 +64,7 @@ for l in LANGS:
         'foh': {'rounds': rounds, 'fact': fu['fact'], 'hasbara': fu['tapHasbara'], 'correct': fu['correct'], 'notQuite': fu['notQuite'],
                 'thisFact': fu['thisFact'], 'thisHasbara': fu['thisHasbara'], 'next': fu['next']},
         'so': {'compose': su['compose'], 'publish': su['publish'], 'live': su['feed'], 'hint': su['feedHint'], 'simReach': su['simReach'],
-               'simulation': su['simulation'], 'reduced': su['reduced'], 'startReach': SO_START, 'posts': posts},
+               'simulation': su['simulation'], 'reduced': su['reduced'], 'likes': su['likes'], 'views': su['views'], 'startReach': SO_START, 'posts': posts},
         'road': {'route': ru['route'], 'purpose': ru['purpose'], 'plan': ru['planHint'], 'go': ru['go'], 'choose': ru['choose'], 'added': ru['added'],
                  'missed': ru['examMissed'], 'label': ru['label'], 'km': sc['km'], 'eventKm': fly['km'], 'depart': sc['depart'], 'baseMin': sc['baseMin'],
                  'eventK': ev['k'], 'eventH': ev['h'], 'choices': choices},

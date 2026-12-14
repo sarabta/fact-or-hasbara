@@ -4,7 +4,8 @@ Live at https://yplus.ps/showcase/ once this folder is deployed (`.github/workfl
 
 An exhibition hall the visitor walks through, standing in for the in-person showcase:
 
-- **Entrance**: the visitor takes a ticket and walks in (swipe, scroll, arrow keys, or the buttons on the floor).
+- **Entrance**: the visitor takes a ticket and walks in (swipe, scroll, arrow keys, or the buttons on the floor). Doors close and open onto the hall, and the music starts.
+- **The corridor** between rooms has arched windows whose view moves from morning to night as the visitor walks, other visitors strolling and sitting, and a cross-stitch frieze along the wall.
 - **Four rooms**, each with a kiosk screen that holds a 20-second playable taste of the piece, built from the piece's own content:
   1. Fact or Hasbara? (`/FactorHasbara/`): judge two real statements.
   2. Silenced Online (`/silenced-online/`): publish a starter post and watch its simulated reach.
@@ -19,6 +20,7 @@ An exhibition hall the visitor walks through, standing in for the in-person show
 - `data.js`: all exhibition text in EN / AR / FR / IT, the room list, links, the opening notice and the credits. Edit content here.
 - `tastes.js`: the content of the four tastes. **Generated**, do not edit by hand.
 - `build_tastes.py`: rebuilds `tastes.js` from the interactives' own JSON files. Run it after changing those files: `python3 showcase/build_tastes.py path/to/yplus-website`.
+- `sound.js`: the ambient music and sound effects. Everything is generated in the browser (a slow piece in maqam Bayati with plucked notes, plus footsteps, the stamp, the door and so on), so there are no audio files. Visitors can switch it off with the speaker button. To use a recorded track instead, set `music` in `data.js`.
 - `bar.js`: a "Exhibition / Next room" bar for visitors who open a room in its own tab from the exhibition (`?from=showcase`). Each interactive loads it with `<script src="../showcase/bar.js" defer></script>`. It does nothing for direct visits or inside the hall.
 - `assets/og.png`: the image shown when the link is shared.
 
