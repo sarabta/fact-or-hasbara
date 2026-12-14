@@ -519,7 +519,7 @@ footer .sp{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:8px 18px}
     if (l === lang) return;
     lang = l;
     if (!kiosk) try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
-    var u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u);
+    try { var u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); } catch (e) {}
     render(); track('language_selected', { to_language: l });
   }
 
