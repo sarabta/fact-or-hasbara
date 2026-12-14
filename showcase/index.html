@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Communicating Palestine: an online exhibition · Y+</title>
+<meta name="description" content="Four short interactive rooms by Y+ about daily life under occupation. Free, in four languages, on any phone or computer.">
+<meta name="theme-color" content="#06152B">
+<link rel="canonical" href="https://yplus.ps/showcase/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Y+">
+<meta property="og:title" content="Communicating Palestine: an online exhibition">
+<meta property="og:description" content="Four short interactive rooms by Y+ about daily life under occupation. Free, in four languages, on any phone or computer.">
+<meta property="og:url" content="https://yplus.ps/showcase/">
+<meta property="og:image" content="https://yplus.ps/showcase/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/yplus-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --outer:#030C1A;--bg:#06152B;--surface:#0C2343;--surface2:#112B50;--line:#1E3A63;
+  --ink:#EAF1FA;--muted:#9FB0C8;--navy:#002856;
+  --action:#22C7C4;--onAction:#03201F;--tealInk:#4FD9D6;--brandTeal:#00AFAA;--brandBlue:#009ADE;
+  --k:.57735; /* tan(30deg): the 60 degree slant of the Y+ logo */
+  --wrap:1240px;--pad:clamp(20px,4.5vw,56px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html[lang="ar"] body,html[lang="ar"] button{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif}
+html[lang="ar"] body{font-size:18px;line-height:1.85}
+html[lang="ar"] .mono,html[lang="ar"] .eyebrow{letter-spacing:0;text-transform:none;font-family:inherit}
+img,svg{display:block;max-width:100%}
+a{color:var(--tealInk)}
+button{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--action);outline-offset:3px;border-radius:4px}
+.wrap{width:100%;max-width:calc(var(--wrap) + 2 * var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;letter-spacing:.04em}
+.eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--tealInk)}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:50;background:var(--action);color:var(--onAction);padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);flex:none}
+.brand img{height:30px;width:auto}
+.chip{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tealInk);border:1px solid var(--action);border-radius:4px;padding:3px 8px}
+.langs{margin-inline-start:auto;display:flex;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.langs button{min-height:38px;min-width:42px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.langs button:hover{background:var(--surface2)}
+.langs button[aria-pressed="true"]{background:var(--action);color:var(--onAction)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding-block:clamp(56px,10vw,128px) clamp(56px,9vw,112px)}
+.hero-art{position:absolute;z-index:-1;inset-block:0;inset-inline-end:0;width:min(62vw,860px);pointer-events:none}
+.hero-art svg{position:absolute;top:0;bottom:0;right:-16%;margin-block:auto;width:100%;height:auto;max-height:118%}
+@media (max-width:699.98px){.hero{padding-bottom:138px}.hero-art{width:100%}.hero-art svg{top:auto;bottom:-30px;right:-44px;margin:0;width:46vw;max-width:200px}html[dir="rtl"] .hero-art svg{right:auto;left:-44px}}
+@media (min-width:700px){html[dir="rtl"] .hero-art svg{right:auto;left:-36%}}
+.hero h1{font-size:clamp(44px,9.2vw,132px);line-height:.94;letter-spacing:-.035em;font-weight:700;margin-block:18px 0;max-width:11ch;text-wrap:balance}
+.hero h1 span{display:block}
+.hero h1 .l2{color:var(--action)}
+.hero .lede{max-width:46ch;margin-top:clamp(24px,3vw,36px);font-size:clamp(18px,1.6vw,21px);line-height:1.55;color:var(--ink)}
+.facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px 10px;padding:0;margin:26px 0 0}
+.facts li{font-size:14px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 28px;border-radius:10px;border:2px solid var(--action);background:var(--action);color:var(--onAction);font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;transition:background .18s,color .18s}
+.btn:hover{background:transparent;color:var(--tealInk)}
+.btn .arr,.door .arr,.link .arr{display:inline-block;transition:transform .18s}
+html[dir="rtl"] .arr{transform:scaleX(-1)}
+.btn:hover .arr{transform:translateX(4px)}
+html[dir="rtl"] .btn:hover .arr{transform:scaleX(-1) translateX(4px)}
+.link{font-weight:600;font-size:17px;color:var(--tealInk);text-decoration:none;border-bottom:2px solid transparent;padding-block:4px}
+.link:hover{border-bottom-color:var(--action)}
+
+/* ---------- opening banner ---------- */
+.opening{border-block:1px solid var(--line);background:var(--surface)}
+.opening .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-block:22px}
+.opening .when{font-size:15px;color:var(--tealInk);font-weight:600}
+.opening h2{font-size:22px;line-height:1.25}
+.opening p{color:var(--muted);font-size:16px}
+.opening .btn{margin-inline-start:auto;min-height:48px;font-size:16px;padding:0 22px}
+
+/* ---------- rooms ---------- */
+.rooms{padding-block:clamp(48px,7vw,96px) clamp(40px,6vw,80px);background:var(--outer)}
+.rooms-head{max-width:60ch;margin-bottom:clamp(28px,4vw,48px)}
+.rooms-head h2,.after h2{font-size:clamp(30px,4.2vw,52px);line-height:1.05;letter-spacing:-.025em;font-weight:700}
+html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:0;line-height:1.3}
+html[lang="ar"] .hero h1{font-family:"IBM Plex Sans",system-ui,sans-serif}
+html[dir="rtl"] .hero h1{max-width:none;text-align:right}
+.rooms-head p{margin-top:14px;color:var(--muted);font-size:18px}
+.route{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.door{position:relative;display:flex;gap:18px;align-items:stretch;min-height:100%;padding:22px 22px 20px;background:var(--surface);color:var(--ink);text-decoration:none;border-radius:14px;overflow:hidden;transition:background .2s}
+.door::before{content:"";position:absolute;top:0;right:0;width:150px;height:8px;background:var(--accent);clip-path:polygon(calc(8px * var(--k)) 0,100% 0,100% 100%,0 100%)}
+.door:hover,.door:focus-visible{background:var(--surface2)}
+.door:focus-visible{outline-offset:-5px}
+.door .num{flex:none;font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;font-size:34px;line-height:1;color:var(--accent);padding-top:4px;direction:ltr}
+.door .body{flex:1;min-width:0;display:flex;flex-direction:column}
+.door h3{font-size:clamp(23px,2.3vw,30px);line-height:1.15;letter-spacing:-.015em;font-weight:700}
+.door .hook{margin-top:8px;color:var(--muted);font-size:16px;line-height:1.5;max-width:52ch}
+.door .meta{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:var(--muted)}
+.door .go{margin-inline-start:auto;font-weight:700;font-size:16px;color:var(--tealInk);white-space:nowrap}
+.door:hover .go .arr{transform:translateX(4px)}
+html[dir="rtl"] .door:hover .go .arr{transform:scaleX(-1) translateX(4px)}
+.door .state{display:none;align-items:center;gap:6px;font-weight:600;color:var(--tealInk)}
+.door.is-visited .state{display:inline-flex}
+.door.is-visited .info{display:none}
+.door .state svg{width:16px;height:16px}
+.door .motif{flex:none;width:84px;height:84px;color:var(--accent);align-self:center;display:none}
+
+@media (min-width:700px){
+  .route{grid-template-columns:1fr 1fr}
+  .door{padding:26px 26px 22px}
+  .door .motif{display:block}
+  .door .num{position:absolute;inset-inline-end:26px;bottom:22px;font-size:15px;opacity:.9;padding:0}
+    .door .go{margin-inline-start:0;flex-basis:100%}
+  .door .meta{padding-inline-end:40px}
+}
+
+/* The slanted route: four bands whose left edges form one 60 degree line. */
+@media (min-width:1180px){
+  .route-box{--h:196px;--gap:14px;--off:calc(var(--h) * var(--k));--step:calc((var(--h) + var(--gap)) * var(--k))}
+  .route{display:block}
+  .route > li{height:var(--h);margin-bottom:var(--gap);margin-left:calc((3 - var(--i)) * var(--step));margin-right:calc(var(--i) * var(--step))}
+  .route > li:last-of-type{margin-bottom:0}
+  .door{height:100%;border-radius:0;padding:24px calc(var(--off) + 12px) 22px calc(var(--off) + 34px);gap:28px;clip-path:polygon(var(--off) 0,100% 0,calc(100% - var(--off)) 100%,0 100%)}
+  html[dir="rtl"] .door{padding:24px calc(var(--off) + 34px) 22px calc(var(--off) + 12px)}
+  .door::before{top:0;left:0;right:auto;width:calc(var(--off) + 7px);height:100%;clip-path:polygon(var(--off) 0,100% 0,7px 100%,0 100%)}
+  .door .num{position:absolute;inset:auto auto 18px 58px;font-size:44px;opacity:1}
+    .door .meta{padding-inline-end:0}
+  .door .go{margin-inline-start:auto;flex-basis:auto}
+  .door .meta{flex-wrap:nowrap}
+  .door .info{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .door .motif{width:92px;height:92px;display:none}
+  .door h3{font-size:27px}
+  .door .hook{max-width:none}
+}
+
+/* ---------- passport ---------- */
+.pass{margin-top:26px;padding:22px;border:1px solid var(--line);border-radius:14px;display:grid;gap:14px}
+.pass-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.pass-head .count{font-size:20px;font-weight:700;line-height:1.25}
+.stamps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stamp{display:grid;justify-items:center;gap:6px;text-align:center;font-size:12.5px;line-height:1.3;color:var(--muted)}
+.stamp svg{width:46px;height:46px;color:#3A5C8C;fill:transparent;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-dasharray:5 6;overflow:visible;transition:color .3s,fill .3s}
+.stamp.is-on svg{color:var(--action);fill:currentColor;stroke-dasharray:none}
+.stamp.is-on{color:var(--ink)}
+.stamp .n{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;direction:ltr}
+.pass .note{font-size:13.5px;color:var(--muted)}
+@media (min-width:700px) and (max-width:1179.98px){
+  .pass{grid-template-columns:1fr auto;align-items:center;padding:26px}
+  .stamps{grid-template-columns:repeat(4,96px)}
+  .pass .note{grid-column:1/-1}
+}
+@media (min-width:1180px){
+  .route-box{position:relative}
+  .pass{position:absolute;right:0;bottom:0;margin:0;width:calc(3 * var(--step) - 34px);padding:0;border:0;gap:12px}
+  .pass-head .count{font-size:19px}
+  .stamp{font-size:12px}
+  .stamp svg{width:40px;height:40px}
+  .route-plus{position:absolute;left:-10px;top:-6px;width:calc(2.1 * var(--step));color:var(--surface);pointer-events:none}
+}
+.route-plus{display:none}
+@media (min-width:1180px){.route-plus{display:block}}
+@media (min-width:1360px){.door .motif{display:block}.door h3{font-size:30px}}
+
+/* ---------- all four done ---------- */
+.done{background:linear-gradient(90deg,var(--brandTeal),var(--brandBlue));color:#03201F}
+.done .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:18px 40px;padding-block:clamp(32px,5vw,56px)}
+.done h2{font-size:clamp(26px,3.4vw,42px);line-height:1.1;letter-spacing:-.02em;flex:1 1 320px}
+.done p{flex:1 1 320px;font-size:18px;font-weight:500;max-width:44ch}
+.done .btn{background:#03201F;border-color:#03201F;color:#EAF1FA}
+.done .btn:hover{background:transparent;color:#03201F}
+
+/* ---------- after ---------- */
+.after{padding-block:clamp(56px,8vw,104px)}
+.cards{margin-top:clamp(24px,3.5vw,44px);display:grid;gap:14px}
+@media (min-width:860px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--surface);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:22px;line-height:1.2}
+.card p{color:var(--muted);font-size:16px}
+.card .act{margin-top:auto;padding-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.ghost{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:15.5px;font-weight:600;text-decoration:none;cursor:pointer;transition:border-color .18s,color .18s}
+.ghost:hover{border-color:var(--action);color:var(--tealInk)}
+.ghost.pri{border-color:var(--action);color:var(--tealInk)}
+.venue{margin-top:26px;font-size:15.5px;color:var(--muted)}
+
+/* ---------- about, credits, footer ---------- */
+.about{border-top:1px solid var(--line);padding-block:clamp(36px,5vw,56px)}
+.about .wrap{display:grid;gap:28px}
+@media (min-width:860px){.about .wrap{grid-template-columns:1fr 1fr;gap:56px}}
+.about h2{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.about p{font-size:18px;max-width:46ch}
+.credits .logos{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;margin-bottom:14px}
+.credits .logos img{height:56px;width:auto;background:#fff;border-radius:6px;padding:6px}
+.credits .line{font-size:16px}
+.credits .disc{margin-top:8px;font-size:13.5px;color:var(--muted);max-width:60ch}
+footer{border-top:1px solid var(--line);padding-block:26px 34px;color:var(--muted);font-size:14.5px}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+footer img{height:26px;width:auto}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--tealInk)}
+footer .sp{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:8px 18px}
+
+.toast{position:fixed;inset-inline:0;bottom:22px;z-index:60;display:flex;justify-content:center;pointer-events:none}
+.toast span{background:var(--ink);color:var(--navy);font-weight:600;font-size:15px;padding:10px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s}
+.toast.on span{opacity:1;transform:none}
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translate(34px,-20px)}to{opacity:1;transform:none}}
+.hero .eyebrow,.hero h1 span,.hero .lede,.hero .facts,.hero .cta{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero h1 .l1{animation-delay:.06s}.hero h1 .l2{animation-delay:.14s}
+.hero .lede{animation-delay:.26s}.hero .facts{animation-delay:.34s}.hero .cta{animation-delay:.42s}
+.hero-art svg{animation:slideIn 1.1s cubic-bezier(.2,.7,.2,1) both}
+.js .route > li{opacity:0;transform:translate(26px,-15px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i) * 90ms)}
+.js .route.in > li{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .js .route > li{opacity:1;transform:none}
+}
+[hidden]{display:none !important}
+</style>
+<script src="data.js"></script>
+</head>
+<body>
+<a class="skip" href="#rooms" data-t="skip">Skip to the rooms</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="plus" viewBox="0 0 100 100"><path d="M59.8 14h22L70.8 40.5h26.7l-11 19H59.9L44.6 86h-22l15.3-26.5H2.5l11-19h35.4z"/></symbol>
+  <symbol id="check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="m-statements" viewBox="0 0 96 96"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="80" height="28" rx="7"/><path d="M20 28l6 6 11-13"/><path d="M48 28h28" opacity=".55"/><rect x="8" y="54" width="80" height="28" rx="7" stroke-dasharray="4 7" opacity=".8"/><path d="M20 68h18M46 68h30" opacity=".55"/></g></symbol>
+  <symbol id="m-reach" viewBox="0 0 96 96"><g fill="currentColor"><rect x="8" y="14" width="12" height="70" rx="3"/><rect x="25" y="32" width="12" height="52" rx="3" opacity=".8"/><rect x="42" y="50" width="12" height="34" rx="3" opacity=".55"/></g><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round"><rect x="59" y="66" width="12" height="18" rx="3"/><rect x="76" y="76" width="12" height="8" rx="3"/></g></symbol>
+  <symbol id="m-road" viewBox="0 0 96 96"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 80c18 0 14-26 32-28" stroke-width="3.5"/><path d="M58 42c14-6 10-24 26-26" stroke-width="3.5" stroke-dasharray="2 8" opacity=".7"/><path d="M42 36l20 22" stroke-width="6"/></g><circle cx="12" cy="80" r="5" fill="currentColor"/><circle cx="84" cy="16" r="5" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="m-ids" viewBox="0 0 96 96"><g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g stroke="#9CC0FF"><rect x="6" y="16" width="56" height="38" rx="6"/><circle cx="21" cy="31" r="6"/><path d="M34 28h18M34 37h12"/></g><g stroke="#7FD6A0"><rect x="34" y="44" width="56" height="38" rx="6" fill="#0C2343"/><circle cx="49" cy="59" r="6"/><path d="M62 56h18M62 65h12"/></g></g></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://yplus.ps" data-ext>
+      <img src="https://yplus.ps/wp-content/uploads/2026/10/yplus-logo-on-dark.png" alt="Y+" width="36" height="30">
+    </a>
+    <span class="chip" id="kioskChip" data-t="kiosk" hidden>Shared screen</span>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+        <defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#00AFAA"/><stop offset="1" stop-color="#009ADE"/></linearGradient></defs>
+        <path d="M59.8 14h22L70.8 40.5h26.7l-11 19H59.9L44.6 86h-22l15.3-26.5H2.5l11-19h35.4z" fill="url(#g)"/>
+      </svg>
+    </div>
+    <div class="wrap">
+      <p class="eyebrow" data-t="eyebrow">Y+ online exhibition</p>
+      <h1 lang="en" dir="ltr" id="title"><span class="l1">Communicating</span><span class="l2">Palestine</span></h1>
+      <p class="lede" data-t="lede"></p>
+      <ul class="facts" id="facts"></ul>
+      <div class="cta">
+        <a class="btn" id="startBtn" href="#rooms"><span id="startLabel">Start in room 1</span><span class="arr" aria-hidden="true">→</span></a>
+        <a class="link" href="#rooms" data-t="seeRooms">See the four rooms</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="opening" id="opening" hidden>
+    <div class="wrap">
+      <div>
+        <p class="when" id="openingWhen"></p>
+        <h2 id="openingTitle"></h2>
+        <p id="openingText"></p>
+      </div>
+      <a class="btn" id="openingBtn" href="#" data-ext></a>
+    </div>
+  </section>
+
+  <section class="rooms" id="rooms">
+    <div class="wrap">
+      <div class="rooms-head">
+        <h2 data-t="roomsTitle">Four rooms, one route</h2>
+        <p data-t="roomsLede"></p>
+      </div>
+      <div class="route-box">
+        <svg class="route-plus" viewBox="0 0 100 100" aria-hidden="true"><path d="M59.8 14h22L70.8 40.5h26.7l-11 19H59.9L44.6 86h-22l15.3-26.5H2.5l11-19h35.4z" fill="currentColor"/></svg>
+        <ol class="route" id="route"></ol>
+        <aside class="pass" id="pass" aria-labelledby="passTitle">
+          <div class="pass-head">
+            <p class="eyebrow" id="passTitle" data-t="passTitle">Your visit</p>
+            <p class="count" id="passCount" aria-live="polite"></p>
+          </div>
+          <ul class="stamps" id="stamps"></ul>
+          <p class="note" id="passNote"></p>
+        </aside>
+      </div>
+      <noscript>
+        <p><a href="../FactorHasbara/">Fact or Hasbara?</a> · <a href="../silenced-online/">Silenced Online</a> · <a href="../road-access/">Who Gets the Road?</a> · <a href="../TwoIDs/">One Love, Two IDs</a></p>
+      </noscript>
+    </div>
+  </section>
+
+  <section class="done" id="done" hidden>
+    <div class="wrap">
+      <h2 data-t="doneTitle"></h2>
+      <p data-t="doneText"></p>
+      <button class="btn" type="button" data-share><span data-t="shareTitle"></span></button>
+    </div>
+  </section>
+
+  <section class="after" id="after">
+    <div class="wrap">
+      <h2 data-t="afterTitle">Before you leave</h2>
+      <div class="cards">
+        <div class="card">
+          <h3 data-t="shareTitle"></h3><p data-t="shareText"></p>
+          <div class="act"><button class="ghost pri" type="button" data-share data-t="shareBtn"></button></div>
+        </div>
+        <div class="card">
+          <h3 data-t="storyTitle"></h3><p data-t="storyText"></p>
+          <div class="act"><a class="ghost" id="storyLink" href="#" data-t="storyBtn"></a></div>
+        </div>
+        <div class="card">
+          <h3 data-t="followTitle"></h3><p data-t="followText"></p>
+          <div class="act" id="social"></div>
+        </div>
+      </div>
+      <p class="venue"><span data-t="venue"></span> <a id="venueLink" href="?mode=kiosk" data-t="venueLink"></a></p>
+    </div>
+  </section>
+
+  <section class="about">
+    <div class="wrap">
+      <div>
+        <h2 data-t="aboutTitle">About Y+</h2>
+        <p data-t="about"></p>
+      </div>
+      <div class="credits" id="credits" hidden>
+        <h2 data-t="creditsTitle"></h2>
+        <div class="logos" id="creditLogos"></div>
+        <p class="line" id="creditLine"></p>
+        <p class="disc" id="creditDisc"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="https://yplus.ps/wp-content/uploads/2026/10/yplus-logo-on-dark.png" alt="" width="31" height="26">
+    <span data-t="footer">A Y+ production</span>
+    <span class="sp" id="footLinks"><a href="https://yplus.ps" data-ext>yplus.ps</a><a id="contactLink" href="#" data-ext data-t="contactBtn"></a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span></span></div>
+
+<script>
+(function () {
+  'use strict';
+  var C = window.CP_SHOWCASE;
+  if (!C) return;
+  document.documentElement.classList.add('js');
+
+  var q = new URLSearchParams(location.search);
+  var kiosk = q.get('mode') === 'kiosk';
+  var LANG_KEY = 'cp_showcase_lang';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function pickLang() {
+    var want = q.get('lang'), saved = null;
+    if (!kiosk) try { saved = localStorage.getItem(LANG_KEY); } catch (e) {}
+    var nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    var order = [want, saved, nav, 'en'];
+    for (var i = 0; i < order.length; i++) if (order[i] && C.languages.indexOf(order[i]) > -1) return order[i];
+    return 'en';
+  }
+  var lang = pickLang();
+
+  /* ---- analytics: same GA4 property as the four rooms, "showcase_" prefix ---- */
+  function track(ev, p) {
+    try {
+      p = p || {}; p.language = lang; p.mode = kiosk ? 'kiosk' : 'online';
+      window.dataLayer = window.dataLayer || [];
+      if (window.gtag) window.gtag('event', 'showcase_' + ev, p);
+    } catch (e) {}
+  }
+  if (C.ga && /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname)) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', C.ga, { anonymize_ip: true, allow_google_signals: false });
+    var gs = document.createElement('script'); gs.async = true;
+    gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(C.ga);
+    document.head.appendChild(gs);
+  }
+
+  function visited() {
+    if (kiosk) return [];
+    try { var v = JSON.parse(localStorage.getItem(C.progressStorage) || '[]'); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function roomUrl(r) {
+    var p = new URLSearchParams(); p.set('lang', lang); p.set('from', 'showcase');
+    if (kiosk) p.set('mode', 'kiosk');
+    return '../' + r.path + '?' + p.toString();
+  }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function use(id, cls) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); if (cls) s.setAttribute('class', cls);
+    s.setAttribute('aria-hidden', 'true');
+    var u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#' + id); s.appendChild(u); return s;
+  }
+  function arrow() { var a = el('span', 'arr', '→'); a.setAttribute('aria-hidden', 'true'); return a; }
+
+  function render() {
+    var t = C.i18n[lang], seen = visited(), root = document.documentElement;
+    root.lang = lang; root.dir = t.dir; document.title = t.pageTitle;
+    var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', t.description);
+
+    document.querySelectorAll('[data-t]').forEach(function (n) { var v = t[n.getAttribute('data-t')]; if (typeof v === 'string') n.textContent = v; });
+
+    /* language switch */
+    var lg = $('langs'); lg.textContent = ''; lg.setAttribute('aria-label', t.langGroup);
+    C.languages.forEach(function (l) {
+      var b = el('button', null, C.langLabels[l]); b.type = 'button'; b.lang = l;
+      b.setAttribute('aria-pressed', String(l === lang));
+      b.addEventListener('click', function () { setLang(l); });
+      lg.appendChild(b);
+    });
+
+    var facts = $('facts'); facts.textContent = '';
+    t.facts.forEach(function (f) { facts.appendChild(el('li', null, f)); });
+
+    /* rooms */
+    var route = $('route'); route.textContent = '';
+    C.rooms.forEach(function (r, i) {
+      var rt = t.rooms[r.id], done = seen.indexOf(r.id) > -1;
+      var li = el('li'); li.style.setProperty('--i', i);
+      var a = el('a', 'door' + (done ? ' is-visited' : '')); a.href = roomUrl(r); a.style.setProperty('--accent', r.accent);
+      a.setAttribute('aria-label', t.room + ' ' + (i + 1) + ': ' + rt.title + '. ' + rt.kind + ', ' + rt.time + '.' + (done ? ' ' + t.visited + '.' : ''));
+      a.addEventListener('click', function () { track('room_enter', { room_id: r.id, position: i + 1, revisit: done }); });
+      var num = el('span', 'num', '0' + (i + 1)); num.setAttribute('aria-hidden', 'true');
+      var body = el('div', 'body');
+      body.appendChild(el('h3', null, rt.title));
+      body.appendChild(el('p', 'hook', rt.hook));
+      var meta = el('div', 'meta');
+      meta.appendChild(el('span', 'info', rt.kind + ' · ' + rt.time));
+      var st = el('span', 'state'); st.appendChild(use('check')); st.appendChild(document.createTextNode(t.visited)); meta.appendChild(st);
+      var go = el('span', 'go'); go.appendChild(document.createTextNode((done ? t.again : t.enter) + ' ')); go.appendChild(arrow()); meta.appendChild(go);
+      body.appendChild(meta);
+      a.appendChild(num); a.appendChild(body); a.appendChild(use('m-' + r.motif, 'motif'));
+      li.appendChild(a); route.appendChild(li);
+    });
+
+    /* passport */
+    var n = C.rooms.filter(function (r) { return seen.indexOf(r.id) > -1; }).length;
+    $('pass').hidden = kiosk;
+    $('passCount').textContent = t.passCount.replace('{n}', lang === 'ar' ? ['٠', '١', '٢', '٣', '٤'][n] : n);
+    $('passNote').textContent = n ? t.passNote : t.passEmpty + ' ' + t.passNote;
+    var stamps = $('stamps'); stamps.textContent = '';
+    C.rooms.forEach(function (r, i) {
+      var on = seen.indexOf(r.id) > -1, li = el('li', 'stamp' + (on ? ' is-on' : ''));
+      li.appendChild(use('plus'));
+      li.appendChild(on ? el('span', null, t.rooms[r.id].badge) : el('span', 'n', '0' + (i + 1)));
+      stamps.appendChild(li);
+    });
+    $('done').hidden = kiosk || n < C.rooms.length;
+
+    /* main button: first room not yet visited */
+    var next = -1;
+    for (var i = 0; i < C.rooms.length; i++) if (seen.indexOf(C.rooms[i].id) < 0) { next = i; break; }
+    var sb = $('startBtn');
+    if (next < 0) { sb.href = '#rooms'; $('startLabel').textContent = t.seeRooms; }
+    else {
+      sb.href = roomUrl(C.rooms[next]);
+      $('startLabel').textContent = n === 0 ? t.start : t.resume.replace('{n}', lang === 'ar' ? ['١', '٢', '٣', '٤'][next] : next + 1);
+    }
+    sb.onclick = function () { if (next > -1) track('room_enter', { room_id: C.rooms[next].id, position: next + 1, via: 'hero' }); };
+
+    /* opening banner */
+    var o = C.opening || {}, sec = $('opening');
+    if (o.recordingUrl && !kiosk) {
+      sec.hidden = false; $('openingWhen').textContent = ''; $('openingTitle').textContent = t.openingPast;
+      $('openingText').textContent = t.openingPastText; $('openingBtn').textContent = t.watch; $('openingBtn').href = o.recordingUrl;
+    } else if (o.date && !kiosk && new Date(o.date).getTime() > Date.now() - 3 * 3600e3) {
+      sec.hidden = false;
+      var when = ''; try { when = new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeStyle: 'short' }).format(new Date(o.date)); } catch (e) {}
+      $('openingWhen').textContent = when; $('openingTitle').textContent = t.openingSoon; $('openingText').textContent = t.openingSoonText;
+      $('openingBtn').textContent = t.register; $('openingBtn').href = o.registerUrl || '#'; $('openingBtn').hidden = !o.registerUrl;
+    } else sec.hidden = true;
+
+    /* links */
+    $('storyLink').href = C.links.story; $('contactLink').href = C.links.contact;
+    var soc = $('social'); soc.textContent = '';
+    C.links.social.forEach(function (s) { var a = el('a', 'ghost', s[0]); a.href = s[1]; a.rel = 'noopener'; a.target = '_blank'; soc.appendChild(a); });
+    $('venueLink').href = '?mode=kiosk&lang=' + lang;
+    $('after').hidden = kiosk; $('footLinks').hidden = kiosk;
+    $('kioskChip').hidden = !kiosk;
+    document.querySelectorAll('[data-ext]').forEach(function (a) { if (kiosk) { a.removeAttribute('href'); a.style.pointerEvents = 'none'; } });
+
+    /* credits: hidden until filled in data.js */
+    var cr = C.credits || {}, line = (cr.line || {})[lang] || (cr.line || {}).en || '', disc = (cr.disclaimer || {})[lang] || (cr.disclaimer || {}).en || '';
+    var logos = cr.logos || [], box = $('creditLogos'); box.textContent = '';
+    logos.forEach(function (l) {
+      var img = el('img'); img.src = l.src; img.alt = l.alt || ''; img.loading = 'lazy';
+      if (l.href && !kiosk) { var a = el('a'); a.href = l.href; a.rel = 'noopener'; a.target = '_blank'; a.appendChild(img); box.appendChild(a); } else box.appendChild(img);
+    });
+    $('creditLine').textContent = line; $('creditDisc').textContent = disc; $('creditDisc').hidden = !disc;
+    $('credits').hidden = !(logos.length || line);
+  }
+
+  function setLang(l) {
+    if (l === lang) return;
+    lang = l;
+    if (!kiosk) try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    var u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u);
+    render(); track('language_selected', { to_language: l });
+  }
+
+  /* share */
+  var toastTimer;
+  function toast(msg) { var b = $('toast'); b.firstChild.textContent = msg; b.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { b.classList.remove('on'); }, 2200); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-share]'); if (!b) return;
+    var t = C.i18n[lang], url = location.origin + location.pathname + '?lang=' + lang;
+    track('share', {});
+    if (navigator.share) { navigator.share({ title: t.title, text: t.shareMsg, url: url }).catch(function () {}); return; }
+    var ok = function () { toast(t.copied); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, function () { prompt(t.shareTitle, url); });
+    else prompt(t.shareTitle, url);
+  });
+
+  render();
+  track('view', { rooms_visited: visited().length });
+  if (visited().length >= C.rooms.length) track('complete', {});
+
+  /* rooms slide in along the slant when they scroll into view */
+  var route = $('route');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es, ob) { es.forEach(function (e) { if (e.isIntersecting) { route.classList.add('in'); ob.disconnect(); } }); }, { threshold: .12 }).observe(route);
+  } else route.classList.add('in');
+
+  /* coming back from a room: refresh stamps without a reload */
+  var last = visited().length;
+  function refresh() { var n = visited().length; if (n !== last) { last = n; render(); route.classList.add('in'); if (n >= C.rooms.length) track('complete', {}); } }
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+  window.addEventListener('storage', refresh);
+
+  /* shared screen: return to the top after two idle minutes */
+  if (kiosk) {
+    var idle; var arm = function () { clearTimeout(idle); idle = setTimeout(function () { window.scrollTo(0, 0); }, 120000); };
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, arm, { passive: true }); }); arm();
+  }
+})();
+</script>
+</body>
+</html>

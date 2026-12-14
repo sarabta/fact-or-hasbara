@@ -21,7 +21,7 @@ jobs:
           REMOTE_USER: ${{ secrets.SSH_USER }}
           TARGET: ${{ secrets.TARGET_PATH }}
           ARGS: "-avz --delete"
-          EXCLUDE: "/.git/, /.github/, /README.md, /silenced-online/, /road-access/, /cfc/"
+          EXCLUDE: "/.git/, /.github/, /README.md, /silenced-online/, /road-access/, /showcase/, /cfc/"
 
       - name: Compute sibling folder paths
         id: so
@@ -31,6 +31,7 @@ jobs:
           echo "target=$(dirname "${TP%/}")/silenced-online/" >> "$GITHUB_OUTPUT"
           echo "road=$(dirname "${TP%/}")/road-access/" >> "$GITHUB_OUTPUT"
           echo "cfc=$(dirname "${TP%/}")/call-for-contributions/" >> "$GITHUB_OUTPUT"
+          echo "showcase=$(dirname "${TP%/}")/showcase/" >> "$GITHUB_OUTPUT"
 
       - name: Deploy Silenced Online via rsync over SSH
         uses: easingthemes/ssh-deploy@main
@@ -59,6 +60,18 @@ jobs:
           SOURCE: "road-access/"
           TARGET: ${{ steps.so.outputs.road }}
           ARGS: "-avz --delete"
+
+      - name: Deploy the online exhibition via rsync over SSH
+        uses: easingthemes/ssh-deploy@main
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          REMOTE_HOST: ${{ secrets.SSH_HOST }}
+          REMOTE_PORT: ${{ secrets.SSH_PORT }}
+          REMOTE_USER: ${{ secrets.SSH_USER }}
+          SOURCE: "showcase/"
+          TARGET: ${{ steps.so.outputs.showcase }}
+          ARGS: "-avz --delete"
+          EXCLUDE: "/README.md"
 
       - name: Fetch call for contributions page (public repo)
         uses: actions/checkout@v4
