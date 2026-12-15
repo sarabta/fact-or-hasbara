@@ -62,6 +62,10 @@ window.CP_SOUND = (function () {
       g.gain.value = p[1]; lfo.frequency.value = 0.05 + i * 0.023; lg.gain.value = p[1] * 0.45; lfo.connect(lg); lg.connect(g.gain);
       o.connect(lp); lp.connect(g); g.connect(musicBus); g.connect(reverb); o.start(); lfo.start(); drone.push(o, lfo);
     });
+    /* the room itself: a soft, slowly moving murmur under everything */
+    var rm = ctx.createBufferSource(), rf = ctx.createBiquadFilter(), rg = ctx.createGain(), rl = ctx.createOscillator(), rlg = ctx.createGain();
+    rm.buffer = noiseBuf; rm.loop = true; rf.type = 'bandpass'; rf.frequency.value = 380; rf.Q.value = 0.6; rg.gain.value = 0.05;
+    rl.frequency.value = 0.13; rlg.gain.value = 0.02; rl.connect(rlg); rlg.connect(rg.gain); rm.connect(rf); rf.connect(rg); rg.connect(musicBus); rm.start(); rl.start();
     nextNote = ctx.currentTime + 2.5; nextPad = ctx.currentTime + 0.5;
     timer = setInterval(schedule, 250);
   }

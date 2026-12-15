@@ -402,6 +402,50 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
 
 @media (max-width:860px){:root{--gapw:58vw}.frieze{height:12px}.win{top:16%;width:min(170px,70%)}.wk{width:24px;height:44px}.decor svg.ppl{height:60px}.decor svg.plant{height:80px}.decor svg.bench{height:66px}}
 
+/* ---------- the 3D hall ---------- */
+#gl,#veil,#bubble,#prompt,#pclose{display:none}
+.mode3d #gl{display:block;grid-row:2 / 4;grid-column:1;width:100%;height:100%;min-height:0;touch-action:none;cursor:grab;outline:none;background:var(--bg)}
+.mode3d #gl:active{cursor:grabbing}
+.mode3d .frieze,.mode3d .gap,.mode3d .walkers,.mode3d .me,.mode3d .stand,.mode3d .lamp,.mode3d .kiosk::before{display:none}
+.mode3d .hall{grid-row:2 / 4;display:block;overflow:visible;padding:0;pointer-events:none;z-index:6;scroll-snap-type:none}
+.mode3d .bay{display:none}
+.mode3d .bay.is-open{display:grid;position:absolute;left:0;right:0;top:14px;margin-inline:auto;width:min(1080px,calc(100vw - 20px));height:min(680px,calc(100% - var(--floorH) - 30px));padding:clamp(16px,2.6vh,30px) clamp(14px,2.4vw,34px);background:color-mix(in srgb,var(--bg) 96%,transparent);border-radius:24px;box-shadow:0 20px 60px rgba(0,40,86,.22);pointer-events:auto;overflow-y:auto;animation:rise .32s cubic-bezier(.2,.7,.2,1) both}
+.mode3d .bay.is-open .device{height:100%;flex:1 1 auto}
+.mode3d .bay.is-open .kiosk{padding-top:0}
+.mode3d .bay.entrance.is-open{height:auto;max-height:calc(100% - var(--floorH) - 30px);top:50%;transform:translateY(-58%);animation:none}
+.mode3d .bay.exit.is-open{align-content:start}
+@media (min-width:861px){.mode3d .bay.room.is-open,.mode3d .bay.exit.is-open{padding-top:64px}}
+.mode3d .floor{grid-row:3;grid-column:1;background:none;border:0;z-index:7;pointer-events:none}
+.mode3d .floor .nav{pointer-events:auto;background:color-mix(in srgb,var(--bg) 92%,transparent);border-radius:999px;padding:6px 8px;box-shadow:var(--shadow)}
+.mode3d #veil.on{display:block;position:fixed;inset:var(--topH) 0 0 0;z-index:5;background:rgba(246,244,239,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.mode3d #pclose.on{display:inline-flex;position:fixed;z-index:8;top:calc(var(--topH) + 24px);inset-inline-end:max(20px,calc((100vw - 1080px) / 2 + 12px));align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;border:2px solid var(--navy);background:var(--surface);color:var(--navy);font-weight:700;font-size:14.5px;cursor:pointer}
+.mode3d #pclose.on:hover{background:var(--navy);color:#fff}
+.mode3d .bay.room.is-open .wall{padding-inline-end:0}
+.mode3d #prompt.on{display:flex;position:fixed;z-index:7;left:0;right:0;bottom:calc(var(--floorH) + 16px);justify-content:center;pointer-events:none}
+#prompt button{pointer-events:auto;min-height:60px;padding:0 30px;border-radius:999px;border:0;background:var(--action);color:var(--onAction);font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 12px 34px rgba(0,40,86,.28);animation:pulse 1.6s ease-in-out infinite}
+#prompt button:hover{background:var(--navy);color:#fff}
+#prompt kbd{font:600 12px "IBM Plex Mono",monospace;border:1.5px solid currentColor;border-radius:5px;padding:1px 6px;margin-inline-start:10px;opacity:.7}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.mode3d #bubble{display:block;position:fixed;left:0;top:0;z-index:4;width:290px;margin-left:-145px;margin-top:-18px;pointer-events:none}
+.mode3d #bubble[hidden]{display:none !important}
+#bubble .in{position:absolute;bottom:0;left:0;right:0;background:var(--surface);border:2px solid var(--navy);border-radius:16px;padding:11px 14px;font-size:15px;line-height:1.4;color:var(--ink);box-shadow:var(--shadow);animation:pop .3s both}
+#bubble .in::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;margin-left:-7px;background:var(--surface);border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(45deg)}
+#bubble b{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tealInk);margin-bottom:2px}
+html[lang="ar"] #bubble b{letter-spacing:0}
+.hint3d{position:fixed;z-index:4;left:0;right:0;top:calc(var(--topH) + 14px);display:none;justify-content:center;pointer-events:none}
+.mode3d .hint3d.on{display:flex}
+.hint3d span{background:rgba(0,40,86,.86);color:#fff;font-size:14px;font-weight:500;padding:8px 16px;border-radius:999px;text-align:center;max-width:92vw}
+.alt{display:inline-block;margin-top:10px;font-size:13.5px;color:var(--muted)}
+@media (max-width:860px){
+  .mode3d .bay.is-open{top:8px;width:calc(100vw - 12px);height:calc(100% - var(--floorH) - 16px);border-radius:18px;padding:12px 10px}
+  .mode3d #pclose.on{top:calc(var(--topH) + 14px);inset-inline-end:14px;min-height:36px;padding:0 12px;font-size:13px}
+  .mode3d .bay.room.is-open .wall{padding-inline-end:104px}
+  #prompt button{min-height:54px;font-size:17px;padding:0 24px}
+  #prompt kbd{display:none}
+  .mode3d #bubble{width:240px;margin-left:-120px}
+  #bubble .in{font-size:14px}
+}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important;transition:none !important}
   .hall{scroll-behavior:auto}
@@ -411,6 +455,7 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
 <script src="data.js"></script>
 <script src="tastes.js"></script>
 <script src="sound.js"></script>
+<script type="module" src="hall3d.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -431,7 +476,13 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
 </header>
 
 <div class="frieze" id="frieze" aria-hidden="true"></div>
+<canvas id="gl" tabindex="0"></canvas>
 <main class="hall" id="hall" tabindex="-1"></main>
+<div id="veil"></div>
+<div id="bubble" hidden><div class="in"><b id="bubbleWho"></b><span id="bubbleText"></span></div></div>
+<div id="prompt"><button type="button" id="promptBtn"></button></div>
+<button type="button" id="pclose"></button>
+<div class="hint3d" id="hint3d"><span></span></div>
 
 <footer class="floor" id="floor">
   <div class="me" id="me" aria-hidden="true">
@@ -632,6 +683,7 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
     C.rooms.forEach(renderTaste);
     chrome();
     markHere();
+    if (mode3d) { if (openBay >= 0 && bays[openBay]) { bays[openBay].classList.add('is-open'); $('pclose').textContent = '× ' + t.stepBack; } if (H3) H3.refresh(); if (near3 >= 0) near3d(near3); $('hint3d').firstChild.textContent = t.how3d; }
   }
 
   function entranceBay() {
@@ -653,7 +705,8 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
         h('p', { class: 'lede', text: t.lede }),
         (function () { var u = h('ul', { class: 'facts' }); t.facts.forEach(function (f) { u.appendChild(h('li', { text: f })); }); return u; })(),
         h('button', { class: 'b pri', type: 'button', onclick: enterHall }, t.enter, ' ', arrow()),
-        h('p', { class: 'how', text: t.how }),
+        h('p', { class: 'how', text: mode3d ? t.how3d : t.how }),
+        kiosk ? null : (mode3d ? h('a', { class: 'alt', href: '?view=2d&lang=' + lang, text: t.simple }) : (want3d ? null : null)),
         notice),
       h('div', { class: 'ticketwrap' }, ticket));
   }
@@ -743,9 +796,9 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
   }
   function refreshStamps() {
     /* cheap way to keep every stamp in step: rebuild the parts that show them */
-    var ex = bays[N + 1]; if (ex) { var nx = exitBay(); if (here === N + 1) nx.classList.add('is-here'); io.unobserve(ex); hall.replaceChild(nx, ex); bays[N + 1] = nx; io.observe(nx); nx.addEventListener('click', function (e) { if (here !== N + 1 && !e.target.closest('a,button,input')) goTo(N + 1); }); }
+    var ex = bays[N + 1]; if (ex) { var nx = exitBay(); if (here === N + 1) nx.classList.add('is-here'); if (openBay === N + 1) nx.classList.add('is-open'); io.unobserve(ex); hall.replaceChild(nx, ex); bays[N + 1] = nx; io.observe(nx); nx.addEventListener('click', function (e) { if (here !== N + 1 && !e.target.closest('a,button,input')) goTo(N + 1); }); }
     var sl = document.querySelector('#ticket .slots'); if (sl) { sl.textContent = ''; C.rooms.forEach(function (r) { sl.appendChild(stamp(r)); }); }
-    chrome();
+    chrome(); if (H3) { H3.refresh(); if (near3 >= 0 && openBay < 0) near3d(near3); }
   }
 
   /* ---------- walking ---------- */
@@ -757,16 +810,25 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
     bays.forEach(function (b, i) { b.classList.toggle('is-here', i === here); });
     var p = $('prev'), n = $('next'); if (p) p.disabled = here === 0; if (n) n.disabled = here === N + 1;
     var mb = document.querySelectorAll('.map button'); for (var i = 0; i < mb.length; i++) mb[i].setAttribute('aria-current', String(i === here));
-    if (here > 0 && !entered) { entered = true; var tk = $('ticket'); if (tk) tk.classList.add('taken'); }
+    if (here > 0 && !entered && !mode3d) { entered = true; var tk = $('ticket'); if (tk) tk.classList.add('taken'); }
   }
   function goTo(i) {
     i = Math.max(0, Math.min(N + 1, i)); var b = bays[i]; if (!b) return;
+    if (mode3d) { if (i === 0 && !entered) return; if (!entered) return enterHall(); closePanel(true); near3d(-1); if (H3) H3.goTo(i, i === N + 1); return; }
     b.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
     if (reduce) { here = i; markHere(); }
   }
   function enterHall() {
     var tk = $('ticket'); if (tk) tk.classList.add('taken'); entered = true; track('enter_hall', {});
     SND.start(C.music); sfx('ticket');
+    if (mode3d) {
+      var d3 = $('doors');
+      setTimeout(function () { d3.classList.add('shut'); sfx('door'); }, 240);
+      setTimeout(function () { closePanel(true); if (H3) H3.enter(); near3d(H3 ? H3.near() : -1); try { $('gl').focus({ preventScroll: true }); } catch (e) {} }, 640);
+      setTimeout(function () { d3.classList.add('opening'); d3.classList.remove('shut'); }, 820);
+      setTimeout(function () { d3.classList.remove('opening'); $('hint3d').classList.toggle('on', openBay < 0 && !hinted); setTimeout(function () { hinted = true; $('hint3d').classList.remove('on'); }, 9000); }, 1900);
+      return;
+    }
     if (reduce) return goTo(1);
     var d = $('doors');
     setTimeout(function () { d.classList.add('shut'); sfx('door'); }, 240);
@@ -803,11 +865,71 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
   document.addEventListener('keydown', function (e) {
     if (!$('overlay').hidden) { if (e.key === 'Escape') closeFull(); return; }
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (mode3d) {
+      if (e.key === 'Escape' && openBay > 0) closePanel();
+      else if ((e.key === 'e' || e.key === 'E' || e.key === 'Enter') && openBay < 0 && near3 >= 1 && !/^(BUTTON|A)$/.test(e.target.tagName)) { e.preventDefault(); openPanel(near3); }
+      else if (openBay < 0 && entered && /^[1-4]$/.test(e.key)) goTo(+e.key);
+      return;
+    }
     var fwd = t.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight', bwd = t.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
     if (e.key === fwd || e.key === 'PageDown') { e.preventDefault(); goTo(here + 1); }
     else if (e.key === bwd || e.key === 'PageUp') { e.preventDefault(); goTo(here - 1); }
     else if (e.key === 'Home') goTo(0); else if (e.key === 'End') goTo(N + 1);
   });
+
+
+  /* ---------- the 3D hall (hall3d.js); the flat hall stays as the fallback ---------- */
+  var H3 = null, mode3d = false, openBay = -1, near3 = -1;
+  var want3d = q.get('view') !== '2d' && !reduce && (function () { try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } })();
+  function screenText(i) {
+    var r = C.rooms[i - 1], rt = t.rooms[r.id], st = status(r);
+    return { num: t.room + ' 0' + i, title: rt.title, meta: rt.kind + ' · ' + rt.time, cta: st === 'done' ? t.completed : st === 'tried' ? t.tried : t.screenLabel, state: st };
+  }
+  function start3d() {
+    if (H3 || !mode3d || !window.CP_HALL3D || !window.CP_HALL3D.supported()) return;
+    try {
+      H3 = window.CP_HALL3D.create({
+        canvas: $('gl'), bubble: $('bubble'), rooms: C.rooms, windows: SKY.map(function (k, i) { return windowSvg(i); }),
+        text: screenText, banner: function () { return { eyebrow: t.eyebrow }; }, lang: function () { return lang; },
+        onNear: near3d, onArrive: function (i, open) { if (open) openPanel(i); }, onStep: function () { SND.walking(); }
+      });
+      if (entered) H3.enter();
+    } catch (e) { leave3d(); }
+  }
+  function leave3d() { if (!mode3d) return; mode3d = false; document.body.classList.remove('mode3d'); closePanel(true); io.disconnect(); build(); }
+  function say(i) {
+    if (i === 0) return t.hostHi; if (i === N + 1) return t.exitHi;
+    var r = C.rooms[i - 1]; return visit[r.taste] && visit[r.taste].done ? t.guideAfter : t.rooms[r.id].wall + ' ' + t.guideTry;
+  }
+  function near3d(i) {
+    near3 = i; if (i >= 0) { here = i; markHere(); }
+    var pr = $('prompt'), on = i >= 1 && openBay < 0;
+    pr.classList.toggle('on', on);
+    if (on) { var b = $('promptBtn'); b.textContent = i === N + 1 ? t.seeTicket : t.tryScreen; var k = document.createElement('kbd'); k.textContent = 'E'; b.appendChild(k); }
+    if (i >= 0) { $('bubbleWho').textContent = t.guide; $('bubbleText').textContent = say(i); }
+    $('hint3d').classList.toggle('on', i < 0 && openBay < 0 && entered && !hinted); if (i >= 1) hinted = true;
+  }
+  var hinted = false;
+  function openPanel(i) {
+    if (!mode3d || !bays[i]) return; closePanel(true); openBay = i; here = i; markHere();
+    bays[i].classList.add('is-open'); $('veil').classList.add('on'); $('prompt').classList.remove('on'); $('hint3d').classList.remove('on');
+    var pc = $('pclose'); pc.classList.toggle('on', i !== 0); pc.textContent = '× ' + t.stepBack;
+    if (H3) H3.setPaused(true); if (i > 0) sfx('open');
+    var f = bays[i].querySelector('.screen') || bays[i]; try { f.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closePanel(quiet) {
+    if (openBay < 0) return; var b = bays[openBay]; if (b) b.classList.remove('is-open'); openBay = -1;
+    $('veil').classList.remove('on'); $('pclose').classList.remove('on'); if (H3) H3.setPaused(false);
+    if (!quiet) { sfx('close'); near3d(H3 ? H3.near() : -1); try { $('gl').focus({ preventScroll: true }); } catch (e) {} }
+  }
+  $('pclose').addEventListener('click', function () { closePanel(); });
+  $('veil').addEventListener('click', function () { if (openBay > 0) closePanel(); });
+  $('promptBtn').addEventListener('click', function () { if (near3 >= 1) openPanel(near3); });
+  if (want3d) {
+    mode3d = true; document.body.classList.add('mode3d');
+    if (window.CP_HALL3D) setTimeout(start3d, 0); else window.addEventListener('cp-hall3d-ready', start3d);
+    setTimeout(function () { if (!H3) leave3d(); }, 9000);                 /* the 3D code did not load: use the flat hall */
+  }
 
   /* ---------- the four tastes ---------- */
   function roomOf(taste) { for (var i = 0; i < N; i++) if (C.rooms[i].taste === taste) return C.rooms[i]; }
@@ -983,7 +1105,7 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
     $('oTab').href = roomUrl(r, true);
     $('oFrame').title = t.rooms[r.id].title; $('oFrame').src = roomUrl(r, false);
     $('overlay').hidden = false; $('overlay').setAttribute('aria-label', t.rooms[r.id].title); $('oBack').focus();
-    track('full_open', { room_id: r.id, how: 'hall' }); sfx('open'); SND.duck(true);
+    track('full_open', { room_id: r.id, how: 'hall' }); sfx('open'); SND.duck(true); if (H3) H3.setRunning(false);
     if (kiosk) try { /* shared screen: each visitor earns the stamp afresh */
       var cur = JSON.parse(localStorage.getItem(C.progressStorage) || '[]') || [];
       localStorage.setItem(C.progressStorage, JSON.stringify(cur.filter(function (x) { return x !== r.id; })));
@@ -1000,7 +1122,7 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
     }, 1200);
   }
   function closeFull() {
-    clearInterval(poll); $('overlay').hidden = true; $('oFrame').src = 'about:blank'; openRoom = null; sfx('close'); SND.duck(false);
+    clearInterval(poll); $('overlay').hidden = true; $('oFrame').src = 'about:blank'; openRoom = null; sfx('close'); SND.duck(false); if (H3) H3.setRunning(true);
     refreshStamps(); if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
   }
   $('oBack').addEventListener('click', closeFull);
@@ -1011,7 +1133,7 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
     if (!kiosk) try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
     try { var u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); } catch (e) {}
     var keep = here; io.disconnect(); build();
-    requestAnimationFrame(function () { bays[keep].scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' }); here = keep; markHere(); });
+    if (!mode3d) requestAnimationFrame(function () { bays[keep].scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' }); here = keep; markHere(); });
     track('language_selected', { to_language: l });
   }
   var toastT;
@@ -1028,7 +1150,8 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
   var kick = function () { SND.start(C.music); };
   ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, kick, { once: true, passive: true }); });
   build();
-  track('view', { stamps: seen().length });
+  if (mode3d) openPanel(0);
+  track('view', { stamps: seen().length, view: mode3d ? '3d' : 'flat' });
 
   /* stamps earned in another tab, or after coming back to this one */
   var lastSeen = seen().length;
@@ -1042,7 +1165,7 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
     var idle; var arm = function () {
       clearTimeout(idle); idle = setTimeout(function () {
         if (!$('overlay').hidden) closeFull();
-        visit = {}; ui = freshUi(); kioskSeen = []; entered = false; io.disconnect(); here = 0; build(); hall.scrollLeft = 0;
+        visit = {}; ui = freshUi(); kioskSeen = []; entered = false; hinted = false; io.disconnect(); here = 0; if (mode3d) { closePanel(true); if (H3) H3.reset(); } build(); hall.scrollLeft = 0; if (mode3d) openPanel(0);
       }, 120000);
     };
     ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { window.addEventListener(ev, arm, { passive: true }); });
