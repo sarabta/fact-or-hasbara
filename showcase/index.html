@@ -441,33 +441,6 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 #story b{color:var(--tealInk)}
 #story p{font-size:19px;line-height:1.35;font-weight:600;color:var(--navy)}
 #story .b{min-height:46px;font-size:15.5px}
-#story img.pic{width:100%;max-height:34vh;object-fit:contain;border-radius:12px;display:block;background:var(--surface2)}
-@media (min-width:600px){.mode3d #story.haspic{width:min(640px,calc(100vw - 24px));grid-template-columns:200px 1fr;align-items:start;column-gap:18px}#story.haspic img.pic{grid-row:1 / 6;max-height:none;object-fit:cover}}
-#story .more{font-size:15px;font-weight:400;line-height:1.45;color:var(--muted)}
-#story .opts{display:grid;gap:8px}
-#story .opts .b{width:100%;justify-content:flex-start;text-align:start}
-#story .row{display:flex;gap:8px;flex-wrap:wrap}
-#hud,#minimap,#tourbar{display:none}
-.mode3d.inhall #hud{display:flex;position:fixed;z-index:4;top:calc(var(--topH) + 14px);inset-inline-start:14px;flex-direction:column;gap:8px;align-items:flex-start}
-#hud button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px;border-radius:999px;border:2px solid var(--navy);background:var(--surface);color:var(--navy);font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:var(--shadow)}
-#hud button:hover{background:var(--navy);color:#fff}
-#hud #tourBtn{background:var(--navy);color:#fff}
-#hud #tourBtn:hover{background:var(--action);border-color:var(--action);color:var(--navy)}
-#hud svg{width:18px;height:18px;color:var(--action);fill:currentColor}
-#hud .n{font-family:"IBM Plex Mono",monospace;direction:ltr}
-#huntBtn.got{animation:pop .45s both}
-.mode3d.inhall #minimap{display:block;position:fixed;z-index:4;top:calc(var(--topH) + 14px);inset-inline-end:14px;width:190px;height:106px;border-radius:14px;background:rgba(255,255,255,.92);box-shadow:var(--shadow);cursor:pointer;border:2px solid var(--navy)}
-.mode3d.touring #tourbar{display:flex;position:fixed;z-index:7;left:0;right:0;bottom:calc(var(--floorH) + 16px);margin-inline:auto;width:max-content;max-width:calc(100vw - 20px);align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:999px;padding:7px 8px;padding-inline-start:20px;box-shadow:0 12px 34px rgba(0,40,86,.28);font-weight:600;font-size:15px}
-#tourbar button{min-height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--action);color:var(--onAction);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
-#tourbar #tourEnd{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);padding:0 13px}
-.mode3d.touring #prompt.on{bottom:calc(var(--floorH) + 84px)}
-.mode3d.touring .hint3d{display:none}
-.panelopen #hud,.panelopen #minimap,.panelopen #tourbar{display:none !important}
-.mode3d.inhall .toast{bottom:auto;top:calc(var(--topH) + 16px)}
-.mode3d.inhall.panelopen .toast{top:auto;bottom:calc(var(--floorH) + 14px)}
-.pass .extra:last-child{margin-bottom:14px}
-.pass .extra{margin:10px 16px 0;font-size:14.5px;color:var(--navy);font-weight:600;display:flex;gap:8px;align-items:center}
-.pass .extra svg{width:18px;height:18px;color:var(--action);fill:currentColor;flex:none}
 @media (max-width:860px){
   .mode3d .bay.is-open{top:8px;width:calc(100vw - 12px);height:calc(100% - var(--floorH) - 16px);border-radius:18px;padding:12px 10px}
   .mode3d #pclose.on{top:calc(var(--topH) + 14px);inset-inline-end:14px;min-height:36px;padding:0 12px;font-size:13px}
@@ -475,11 +448,6 @@ html[lang="ar"] #bubble b{letter-spacing:0}
   #prompt button{min-height:54px;font-size:17px;padding:0 24px}
   #prompt kbd{display:none}
   .mode3d #bubble{width:240px;margin-left:-120px}
-  .mode3d.inhall #minimap{width:132px;height:74px}
-  .mode3d.inhall .hint3d,.mode3d.inhall .toast{top:calc(var(--topH) + 104px)}
-  #hud button{min-height:36px;padding:0 12px;font-size:13px}
-  .mode3d.touring #tourbar{font-size:13.5px;padding-inline-start:14px;gap:6px}
-  #tourbar button{min-height:38px;padding:0 13px;font-size:14px}
   #bubble .in{font-size:14px}
 }
 
@@ -523,9 +491,6 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 <button type="button" id="pclose"></button>
 <div class="hint3d" id="hint3d"><span></span></div>
 <div id="story" role="dialog"></div>
-<div id="hud"><button type="button" id="tourBtn"></button><button type="button" id="huntBtn"></button></div>
-<canvas id="minimap" width="380" height="212" role="img"></canvas>
-<div id="tourbar"><span id="tourTxt"></span><button type="button" id="tourNext"></button><button type="button" id="tourEnd"></button></div>
 
 <footer class="floor" id="floor">
   <div class="me" id="me" aria-hidden="true">
@@ -726,7 +691,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     C.rooms.forEach(renderTaste);
     chrome();
     markHere();
-    if (mode3d) { if (openBay >= 0 && bays[openBay]) { bays[openBay].classList.add('is-open'); $('pclose').textContent = '× ' + t.stepBack; } if (H3) H3.refresh(); if (near3 >= 0) near3d(near3); $('hint3d').firstChild.textContent = t.how3d; hud(); }
+    if (mode3d) { if (openBay >= 0 && bays[openBay]) { bays[openBay].classList.add('is-open'); $('pclose').textContent = '× ' + t.stepBack; } if (H3) H3.refresh(); if (near3 >= 0) near3d(near3); $('hint3d').firstChild.textContent = t.how3d; }
   }
 
   function entranceBay() {
@@ -747,8 +712,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
         h('h1', { lang: 'en', dir: 'ltr', style: t.dir === 'rtl' ? 'text-align:right' : null }, h('span', { text: 'Communicating' }), h('span', { class: 'l2', text: 'Palestine' })),
         h('p', { class: 'lede', text: t.lede }),
         (function () { var u = h('ul', { class: 'facts' }); t.facts.forEach(function (f) { u.appendChild(h('li', { text: f })); }); return u; })(),
-        h('div', { class: 'act', style: 'display:flex;gap:10px;flex-wrap:wrap' }, h('button', { class: 'b pri', type: 'button', onclick: function () { enterHall(); } }, t.enter, ' ', arrow()),
-          mode3d ? h('button', { class: 'b soft', type: 'button', onclick: function () { enterHall(true); }, text: t.tourTake }) : null),
+        h('button', { class: 'b pri', type: 'button', onclick: enterHall }, t.enter, ' ', arrow()),
         h('p', { class: 'how', text: mode3d ? t.how3d : t.how }),
         kiosk ? null : (mode3d ? h('a', { class: 'alt', href: '?view=2d&lang=' + lang, text: t.simple })
           : why3d ? h('p', { class: 'alt' }, why3d === 'view' ? '' : t.no3d + ' (' + why3d + ') ', hasGL ? h('button', { class: 'linkbtn', type: 'button', style: 'color:var(--tealInk)', onclick: force3d, text: t.try3d }) : null) : null),
@@ -793,7 +757,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     });
     var side = h('div', { class: 'side' });
     if (!kiosk) {
-      side.appendChild(h('div', { class: 'card' }, h('h3', { text: t.shareTitle }), h('p', { text: t.shareText }), h('div', { class: 'act' }, h('button', { class: 'b pri', type: 'button', onclick: share, text: t.shareBtn }), h('button', { class: 'b soft', type: 'button', onclick: saveTicket, text: t.saveTicket }))));
+      side.appendChild(h('div', { class: 'card' }, h('h3', { text: t.shareTitle }), h('p', { text: t.shareText }), h('div', { class: 'act' }, h('button', { class: 'b pri', type: 'button', onclick: share, text: t.shareBtn }))));
       side.appendChild(h('div', { class: 'card' }, h('h3', { text: t.storyTitle }), h('p', { text: t.storyText }), h('div', { class: 'act' }, h('a', { class: 'b soft', href: C.links.story, target: '_blank', rel: 'noopener', text: t.storyBtn }))));
       var soc = h('div', { class: 'act' }); C.links.social.forEach(function (x) { soc.appendChild(h('a', { class: 'b soft', href: x[1], target: '_blank', rel: 'noopener', text: x[0] })); });
       side.appendChild(h('div', { class: 'card' }, h('h3', { text: t.followTitle }), C.tagline ? h('p', { text: C.tagline[lang] || C.tagline.en }) : null, soc));
@@ -810,9 +774,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
         h('p', { class: 'mono', style: 'color:var(--tealInk)', text: t.exit }),
         h('h2', { text: t.exitTitle }),
         h('p', { class: 'lede', text: t.exitLede }),
-        h('div', { class: 'pass' }, h('div', { class: 'hd' }, h('span', { class: 'mono', text: t.ticketKind }), h('span', { class: 'mono', text: n + ' / ' + N })), list,
-          mode3d ? h('p', { class: 'extra' }, svg('plus', 'hp'), fill(t.huntChip, { n: found().length })) : null,
-          visit.pledge != null ? h('p', { class: 'extra' }, svg('plus', 'hp'), fill(t.sumPledge, { x: t.pledgeOpts[visit.pledge] })) : null),
+        h('div', { class: 'pass' }, h('div', { class: 'hd' }, h('span', { class: 'mono', text: t.ticketKind }), h('span', { class: 'mono', text: n + ' / ' + N })), list),
         n >= N ? h('div', { class: 'donebox' }, h('b', { text: t.doneTitle }), t.doneText) : null,
         kiosk ? null : h('p', { class: 'note', text: t.passNote })),
       side);
@@ -845,7 +807,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     /* cheap way to keep every stamp in step: rebuild the parts that show them */
     var ex = bays[N + 1]; if (ex) { var nx = exitBay(); if (here === N + 1) nx.classList.add('is-here'); if (openBay === N + 1) nx.classList.add('is-open'); io.unobserve(ex); hall.replaceChild(nx, ex); bays[N + 1] = nx; io.observe(nx); nx.addEventListener('click', function (e) { if (here !== N + 1 && !e.target.closest('a,button,input')) goTo(N + 1); }); }
     var sl = document.querySelector('#ticket .slots'); if (sl) { sl.textContent = ''; C.rooms.forEach(function (r) { sl.appendChild(stamp(r)); }); }
-    chrome(); if (mode3d) hud(); if (H3) { H3.refresh(); if (near3 >= 0 && openBay < 0) near3d(near3); }
+    chrome(); if (H3) { H3.refresh(); if (near3 >= 0 && openBay < 0) near3d(near3); }
   }
 
   /* ---------- walking ---------- */
@@ -865,16 +827,15 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     b.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
     if (reduce) { here = i; markHere(); }
   }
-  function enterHall(withTour) {
+  function enterHall() {
     var tk = $('ticket'); if (tk) tk.classList.add('taken'); entered = true; track('enter_hall', {});
     SND.start(C.music); sfx('ticket');
     if (mode3d) {
       var d3 = $('doors');
       setTimeout(function () { d3.classList.add('shut'); sfx('door'); }, 240);
-      setTimeout(function () { closePanel(true); document.body.classList.add('inhall'); hud(); if (H3) H3.enter(); near3d(H3 ? H3.near() : -1); try { $('gl').focus({ preventScroll: true }); } catch (e) {} }, 640);
+      setTimeout(function () { closePanel(true); if (H3) H3.enter(); near3d(H3 ? H3.near() : -1); try { $('gl').focus({ preventScroll: true }); } catch (e) {} }, 640);
       setTimeout(function () { d3.classList.add('opening'); d3.classList.remove('shut'); }, 820);
-      setTimeout(function () { d3.classList.remove('opening'); $('hint3d').classList.toggle('on', openBay < 0 && !hinted); setTimeout(function () { hinted = true; $('hint3d').classList.remove('on'); }, 9000);
-        if (withTour === true) startTour(); else if (!visit.huntTold) { visit.huntTold = 1; saveVisit(); setTimeout(function () { if (openBay < 0 && !tour && mode3d) toast(t.huntHint, 6500); }, 9500); } }, 1900);
+      setTimeout(function () { d3.classList.remove('opening'); $('hint3d').classList.toggle('on', openBay < 0 && !hinted); setTimeout(function () { hinted = true; $('hint3d').classList.remove('on'); }, 9000); }, 1900);
       return;
     }
     if (reduce) return goTo(1);
@@ -914,8 +875,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     if (!$('overlay').hidden) { if (e.key === 'Escape') closeFull(); return; }
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (mode3d) {
-      if (e.key === 'Escape' && $('story').classList.contains('on')) closeCard();
-      else if (e.key === 'Escape' && openBay > 0) closePanel();
+      if (e.key === 'Escape' && openBay > 0) closePanel();
       else if ((e.key === 'e' || e.key === 'E' || e.key === 'Enter') && openBay < 0 && near3 >= 1 && !/^(BUTTON|A)$/.test(e.target.tagName)) { e.preventDefault(); openPanel(near3); }
       else if (openBay < 0 && entered && /^[1-4]$/.test(e.key)) goTo(+e.key);
       return;
@@ -945,21 +905,15 @@ html[lang="ar"] #bubble b{letter-spacing:0}
         text: screenText, banner: function () { return { eyebrow: t.eyebrow }; }, lang: function () { return lang; }, calm: reduce,
         logo: window.CP_LOGO || '',
         roll: function (i) { var r = C.rooms[i - 1], rt = t.rooms[r.id]; return { num: t.room + ' 0' + i, title: rt.title, text: rt.wall, meta: rt.kind + ' · ' + rt.time }; },
-        labels: function () { return { welcome: t.welcome, exit: t.exit, eyebrow: t.eyebrow, lede: t.lede, story: t.storyLabel, watch: t.watchIg, nowShowing: t.nowShowing, numbersTitle: t.numbersTitle, quoteBy: t.quoteBy, tagline: (C.tagline || {})[lang] || (C.tagline || {}).en || '' }; },
-        quote: function () { var j = storyIdx(C.quoteFrom), st = (C.stories || [])[j] || {}; return { text: st.text || '', ar: st.ar, story: j }; },
-        numbers: function () { return (t.numbers || []).map(function (x, k) { return { n: x.n, text: x.text, src: x.src, story: storyIdx((C.numbersFrom || [])[k]) }; }); },
-        pledge: function () { return { title: t.pledgeTitle, sub: t.pledgeSub, opts: t.pledgeOpts, mine: visit.pledge == null ? -1 : visit.pledge }; },
-        found: found, onPlus: onPlus, onPoi: function (p) { if (p === 'pledge') showPledge(); },
+        labels: function () { return { welcome: t.welcome, exit: t.exit, eyebrow: t.eyebrow, lede: t.lede, story: t.storyLabel, watch: t.watchIg, tagline: (C.tagline || {})[lang] || (C.tagline || {}).en || '' }; },
         stories: function () { return C.stories || []; }, onStory: showStory,
         onNear: near3d, onArrive: function (i, open) { if (open) openPanel(i); }, onStep: function () { SND.walking(); }
       });
-      if (entered) { H3.enter(); document.body.classList.add('inhall'); }
-      if (q.get('debug')) window.CP_H3 = H3;
-      setInterval(drawMap, 120);
+      if (entered) H3.enter();
     } catch (e) { leave3d(String(e && e.message || e)); }
   }
   function leave3d(why) {
-    if (!mode3d) return; endTour(true); mode3d = false; why3d = String(why || 'unknown'); document.body.classList.remove('mode3d', 'inhall', 'panelopen'); closePanel(true); io.disconnect(); build();
+    if (!mode3d) return; mode3d = false; why3d = String(why || 'unknown'); document.body.classList.remove('mode3d'); closePanel(true); io.disconnect(); build();
     track('flat_fallback', { reason: String(why || '').slice(0, 80) }); try { console.warn('Exhibition: 3D hall not started (' + why + '). Showing the flat hall.'); } catch (e) {}
     toast(t.no3d);
   }
@@ -967,132 +921,12 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     if (mode3d || !hasGL) return; mode3d = true; why3d = ''; document.body.classList.add('mode3d'); io.disconnect(); build(); openPanel(0);
     if (window.CP_HALL3D) start3d(); else { window.addEventListener('cp-hall3d-ready', start3d); setTimeout(function () { if (!H3) leave3d('the 3D code did not load'); }, 12000); }
   }
-  function card(nodes) { var box = $('story'); box.textContent = ''; box.classList.toggle('haspic', !!(nodes[0] && nodes[0].tagName === 'IMG')); nodes.forEach(function (n) { if (n) box.appendChild(n); }); box.classList.add('on'); return box; }
-  function closeCard() { $('story').classList.remove('on'); }
-  function storyIdx(id) { var S = C.stories || []; for (var i = 0; i < S.length; i++) if (S[i].id === id) return i; return 0; }
   function showStory(j) {
-    var st = (C.stories || [])[j]; if (!st) return; var ar = lang === 'ar' && st.ar, url = st.url || 'https://www.instagram.com/p/' + st.id + '/';
-    card([st.img ? h('img', { class: 'pic', src: st.img, alt: '' }) : null, h('b', { class: 'mono', text: t.storyLabel }),
-      h('p', { lang: ar ? 'ar' : 'en', dir: ar ? 'rtl' : 'ltr', text: ar ? st.ar : st.text }),
-      st.more && !ar ? h('p', { class: 'more', lang: 'en', dir: 'ltr', text: st.more }) : null,
-      h('div', { class: 'row' }, kiosk ? null : h('a', { class: 'b pri', href: url, target: '_blank', rel: 'noopener', onclick: function () { track('story_open', { story: st.id }); }, text: t.watchIg + ' ↗' }), h('button', { class: 'b soft', type: 'button', onclick: closeCard, text: t.barClose }))]);
-    sfx('pick'); track('story_view', { story: st.id });
-  }
-
-  /* ---------- more to do in the hall: hidden plus signs, the sticker wall, the tour, the map ---------- */
-  function found() { return (visit.plus || []).filter(function (x, i, a) { return a.indexOf(x) === i; }); }
-  function hud() {
-    var tb = $('tourBtn'), hb = $('huntBtn'), n = found().length;
-    tb.textContent = t.tourBtn; hb.textContent = ''; hb.appendChild(svg('plus', 'hp')); hb.appendChild(h('span', { class: 'n', text: n + ' / 5' }));
-    hb.setAttribute('aria-label', fill(t.huntChip, { n: n })); hb.title = t.huntHint;
-    $('minimap').setAttribute('aria-label', t.mapLabel); $('minimap').title = t.mapLabel; tourBar();
-  }
-  function onPlus(id) {
-    var f = found(); if (f.indexOf(id) > -1) return; f.push(id); visit.plus = f; saveVisit(); track('plus_found', { n: f.length });
-    sfx(f.length >= 5 ? 'stamp' : 'right'); toast(f.length >= 5 ? t.huntAll : fill(t.huntGot, { n: f.length }), 3600);
-    refreshStamps(); var hb = $('huntBtn'); hb.classList.remove('got'); void hb.offsetWidth; hb.classList.add('got');
-    if (f.length >= 5 && H3) setTimeout(function () { H3.celebrate(); }, 600);
-  }
-  function showPledge() {
-    var opts = h('div', { class: 'opts' });
-    t.pledgeOpts.forEach(function (op, k) { opts.appendChild(h('button', { class: 'b ' + (visit.pledge === k ? 'pri' : 'soft'), type: 'button', onclick: function () { pickPledge(k); }, text: op })); });
-    card([h('b', { class: 'mono', text: t.pledgeSub }), h('p', { text: t.pledgeTitle }), opts, h('div', { class: 'row' }, h('button', { class: 'b soft', type: 'button', onclick: closeCard, text: t.barClose }))]); sfx('pick');
-  }
-  function pickPledge(k) {
-    var first = visit.pledge == null; visit.pledge = k; saveVisit(); track('pledge', { choice: k }); closeCard(); sfx('stamp'); toast(t.pledgeDone, 3200); refreshStamps();
-    if (first && H3) H3.celebrate();
-  }
-
-  var tour = null;
-  function tourStops() {
-    var S = H3.spots;
-    return [{ st: 1 }, { p: S.photos, say: 'tourPhotos' }, { p: S.numbers, say: 'tourNumbers' }, { st: 2 }, { p: S.led, say: 'tourLed' }, { st: 3 }, { p: S.pledge, say: 'tourPledge', poi: 'pledge' }, { st: 4 }, { st: N + 1, say: 'tourExit' }];
-  }
-  function tourText() {
-    if (!tour) return ''; if (tour.walking) return tour.i < 0 ? t.tourStart : t.tourWalk;
-    var s = tourStops()[tour.i]; return s.say ? t[s.say] : t.rooms[C.rooms[s.st - 1].id].wall + ' ' + t.tourScreen;
-  }
-  function tourBar() {
-    if (!tour || !H3) return; var m = tourStops().length, last = tour.i >= m - 1;
-    $('tourTxt').textContent = fill(t.tourBar, { n: Math.max(1, tour.i + 1), m: m });
-    var nx = $('tourNext'); nx.textContent = t.tourNext + (t.dir === 'rtl' ? ' ←' : ' →'); nx.hidden = last;
-    var en = $('tourEnd'); en.textContent = last ? t.tourEnd : '×'; en.setAttribute('aria-label', t.tourEnd); en.title = t.tourEnd;
-    $('bubbleWho').textContent = t.guide; $('bubbleText').textContent = tourText();
-  }
-  function startTour() {
-    if (!H3 || !mode3d || tour) return; if (!entered) return enterHall(true);
-    closePanel(true); closeCard(); tour = { i: -1, walking: true }; document.body.classList.add('touring'); H3.speak(0); tourBar(); track('tour_start', {}); sfx('pick');
-    setTimeout(function () { if (tour && tour.i < 0) tourGo(0); }, reduce ? 900 : 2600);
-  }
-  function tourGo(i) {
-    if (!tour || !H3) return; var s = tourStops()[i]; if (!s) return endTour(); closePanel(true); closeCard();
-    var L = window.CP_HALL3D.layout.ST, pose = s.st != null ? { x: L[s.st].spot[0], z: L[s.st].spot[1], yaw: L[s.st].yaw } : s.p;
-    tour.i = i; tour.walking = true; tourBar(); H3.lead(pose);
-    H3.walkTo(pose, function () {
-      if (!tour || tour.i !== i) return; tour.walking = false; tourBar(); track('tour_stop', { stop: i });
-      if (s.poi === 'pledge' && visit.pledge == null) setTimeout(function () { if (tour && tour.i === i && openBay < 0) showPledge(); }, 1400);
-    });
-  }
-  function endTour(quiet) {
-    if (!tour) return; var done = H3 ? tour.i >= tourStops().length - 1 : false; tour = null; document.body.classList.remove('touring');
-    if (H3) { H3.speak(null); H3.leadHome(); near3d(H3.near()); } if (!quiet) { track('tour_end', { finished: done }); sfx('close'); }
-  }
-  $('tourBtn').addEventListener('click', function () { if (tour) endTour(); else startTour(); });
-  $('tourNext').addEventListener('click', function () { if (tour) { sfx('click'); tourGo(tour.i + 1); } });
-  $('tourEnd').addEventListener('click', function () { endTour(); });
-  $('huntBtn').addEventListener('click', function () { toast(found().length >= 5 ? t.huntAll : t.huntHint, 6000); });
-
-  /* the small map in the corner: where you are, the four screens, the video wall, the sticker wall */
-  var mm = $('minimap');
-  function mapScale() { var L = window.CP_HALL3D.layout.HALL; return Math.min((mm.width - 28) / (L.x1 - L.x0), (mm.height - 28) / (L.z1 - L.z0)); }
-  function drawMap() {
-    if (!H3 || !mode3d || !entered || openBay >= 0 || document.hidden) return;
-    var L = window.CP_HALL3D.layout, Hh = L.HALL, g = mm.getContext('2d'), W = mm.width, Ht = mm.height, k = mapScale();
-    var X = function (x) { return W / 2 + x * k; }, Z = function (z) { return Ht / 2 + z * k; };
-    g.clearRect(0, 0, W, Ht); g.fillStyle = '#F6F4EF'; g.strokeStyle = '#002856'; g.lineWidth = 3; g.beginPath(); g.rect(X(Hh.x0), Z(Hh.z0), (Hh.x1 - Hh.x0) * k, (Hh.z1 - Hh.z0) * k); g.fill(); g.stroke();
-    g.fillStyle = 'rgba(11,58,107,.13)'; g.fillRect(X(-13), Z(-0.95), 25.4 * k, 1.9 * k);
-    L.ST.forEach(function (s, i) {
-      if (s.screen) {
-        var r = C.rooms[i - 1], st = status(r); g.fillStyle = r.accent; g.globalAlpha = st === 'none' ? 0.5 : 1; g.fillRect(X(s.screen[0]) - 15, Z(s.screen[1]) - 6, 30, 12); g.globalAlpha = 1;
-        if (i === near3) { g.strokeStyle = r.accent; g.lineWidth = 3; g.beginPath(); g.arc(X(s.spot[0]), Z(s.spot[1]), 12, 0, 7); g.stroke(); }
-      } else if (s.desk) { g.fillStyle = '#002856'; g.fillRect(X(s.desk[0]) - 6, Z(s.desk[1]) - 14, 12, 28); }
-    });
-    var S = H3.spots; g.fillStyle = '#1B2330'; g.fillRect(X(S.led.x) - 22, Z(Hh.z1) - 9, 44, 6); g.fillStyle = '#00AEAC'; g.fillRect(X(S.pledge.x) - 13, Z(Hh.z0) + 3, 26, 6);
-    var p = H3.pose(); g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(-p.yaw); g.fillStyle = '#00AEAC'; g.strokeStyle = '#002856'; g.lineWidth = 2.5; g.lineJoin = 'round';
-    g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 9); g.lineTo(0, 4); g.lineTo(-9, 9); g.closePath(); g.fill(); g.stroke(); g.restore();
-  }
-  mm.addEventListener('click', function (e) {
-    if (!H3 || !entered) return; var r = mm.getBoundingClientRect(), k = mapScale();
-    H3.walkTo({ x: ((e.clientX - r.left) / r.width * mm.width - mm.width / 2) / k, z: ((e.clientY - r.top) / r.height * mm.height - mm.height / 2) / k }); sfx('click');
-  });
-
-  /* the visitor's ticket as a picture, to keep or to post */
-  function saveTicket() {
-    var c = document.createElement('canvas'), W = 1080, Ht = 1350; c.width = W; c.height = Ht; var g = c.getContext('2d'), R = t.dir === 'rtl';
-    var P = new Path2D('M59.8 14h22L70.8 40.5h26.7l-11 19H59.9L44.6 86h-22l15.3-26.5H2.5l11-19h35.4z');
-    function plus(x, y, sz, fl, stroke) { g.save(); g.translate(R ? W - x - sz : x, y); g.scale(sz / 100, sz / 100); if (fl) { g.fillStyle = fl; g.fill(P); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke(P); } g.restore(); }
-    function F(px, w) { g.font = (w || 600) + ' ' + px + 'px ' + (R ? '"IBM Plex Sans Arabic", ' : '') + '"IBM Plex Sans", system-ui, sans-serif'; }
-    function text(str, x, y) { g.direction = R ? 'rtl' : 'ltr'; g.textAlign = R ? 'right' : 'left'; g.fillText(str, R ? W - x : x, y, W - x - 70); }
-    function paint(logo) {
-      g.fillStyle = '#F6F4EF'; g.fillRect(0, 0, W, Ht); g.save(); g.translate(W - 560, -80); g.scale(6.6, 6.6); g.fillStyle = 'rgba(0,174,172,.16)'; g.fill(P); g.restore();
-      g.fillStyle = '#002856'; g.fillRect(0, 0, W, 18); g.textBaseline = 'top';
-      g.fillStyle = '#00807E'; F(36, 600); text(t.ticketVisited, 80, 96);
-      g.direction = 'ltr'; g.textAlign = 'left'; g.fillStyle = '#002856'; g.font = '700 116px "IBM Plex Sans", system-ui, sans-serif'; g.fillText('Communicating', 76, 160); g.fillStyle = '#00AEAC'; g.fillText('Palestine', 76, 286);
-      var y = 480; C.rooms.forEach(function (r) {
-        var st = status(r); plus(80, y, 112, st === 'none' ? null : r.accent, st === 'none' ? '#CFC9BC' : null);
-        g.fillStyle = '#002856'; F(46, 700); text(t.rooms[r.id].title, 222, y + 12); g.fillStyle = '#5A6577'; F(30, 500); text(st === 'done' ? t.completed : st === 'tried' ? t.tried : t.notTried, 222, y + 72); y += 148;
-      });
-      g.fillStyle = '#E2DED5'; g.fillRect(80, y + 4, W - 160, 3); g.fillStyle = '#002856'; F(34, 600); text(fill(t.huntChip, { n: found().length }), 80, y + 30);
-      if (visit.pledge != null) text(fill(t.sumPledge, { x: t.pledgeOpts[visit.pledge] }), 80, y + 84);
-      if (logo) g.drawImage(logo, 80, Ht - 150, 84 * logo.naturalWidth / logo.naturalHeight, 84);
-      g.direction = 'ltr'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = '#5A6577'; g.font = '600 32px "IBM Plex Mono", monospace'; g.fillText('yplus.ps', W - 80, Ht - 108);
-      c.toBlob(function (b) {
-        if (!b) return; track('ticket_saved', {}); var name = 'communicating-palestine-ticket.png', f = null; try { f = new File([b], name, { type: 'image/png' }); } catch (e) {}
-        if (f && window.matchMedia && matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: t.title }).catch(function () {}); return; }
-        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
-      }, 'image/png');
-    }
-    var im = new Image(); im.onload = function () { paint(im); }; im.onerror = function () { paint(null); }; if (window.CP_LOGO) im.src = window.CP_LOGO; else paint(null);
+    var st = (C.stories || [])[j]; if (!st) return; var box = $('story'), ar = lang === 'ar' && st.ar;
+    box.textContent = ''; box.appendChild(h('b', { class: 'mono', text: t.storyLabel }));
+    box.appendChild(h('p', { lang: ar ? 'ar' : 'en', dir: ar ? 'rtl' : 'ltr', text: ar ? st.ar : st.text }));
+    box.appendChild(h('div', { class: 'row' }, kiosk ? null : h('a', { class: 'b pri', href: st.url, target: '_blank', rel: 'noopener', onclick: function () { track('story_open', { story: j }); }, text: t.watchIg + ' ↗' }), h('button', { class: 'b soft', type: 'button', onclick: function () { box.classList.remove('on'); }, text: t.stepBack })));
+    box.classList.add('on'); sfx('pick'); track('story_view', { story: j });
   }
   function say(i) {
     if (i === 0) return t.hostHi; if (i === N + 1) return t.exitHi;
@@ -1103,21 +937,20 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     var pr = $('prompt'), on = i >= 1 && openBay < 0;
     pr.classList.toggle('on', on);
     if (on) { var b = $('promptBtn'); b.textContent = i === N + 1 ? t.seeTicket : t.tryScreen; var k = document.createElement('kbd'); k.textContent = 'E'; b.appendChild(k); }
-    if (i >= 0 && !tour) { $('bubbleWho').textContent = t.guide; $('bubbleText').textContent = say(i); }
+    if (i >= 0) { $('bubbleWho').textContent = t.guide; $('bubbleText').textContent = say(i); }
     $('hint3d').classList.toggle('on', i < 0 && openBay < 0 && entered && !hinted); if (i >= 1) hinted = true;
   }
-  var hinted = false, party = false;
+  var hinted = false;
   function openPanel(i) {
     if (!mode3d || !bays[i]) return; closePanel(true); openBay = i; here = i; markHere();
-    bays[i].classList.add('is-open'); $('veil').classList.add('on'); $('prompt').classList.remove('on'); $('hint3d').classList.remove('on'); $('story').classList.remove('on'); document.body.classList.add('panelopen');
+    bays[i].classList.add('is-open'); $('veil').classList.add('on'); $('prompt').classList.remove('on'); $('hint3d').classList.remove('on'); $('story').classList.remove('on');
     var pc = $('pclose'); pc.classList.toggle('on', i !== 0); pc.textContent = '× ' + t.stepBack;
     if (H3) H3.setPaused(true); if (i > 0) sfx('open');
     var f = bays[i].querySelector('.screen') || bays[i]; try { f.focus({ preventScroll: true }); } catch (e) {}
   }
   function closePanel(quiet) {
     if (openBay < 0) return; var b = bays[openBay]; if (b) b.classList.remove('is-open'); openBay = -1;
-    $('veil').classList.remove('on'); $('pclose').classList.remove('on'); document.body.classList.remove('panelopen'); if (H3) H3.setPaused(false);
-    if (party && !quiet && H3) { party = false; setTimeout(function () { H3.celebrate(); }, 350); }
+    $('veil').classList.remove('on'); $('pclose').classList.remove('on'); if (H3) H3.setPaused(false);
     if (!quiet) { sfx('close'); near3d(H3 ? H3.near() : -1); try { $('gl').focus({ preventScroll: true }); } catch (e) {} }
   }
   $('pclose').addEventListener('click', function () { closePanel(); });
@@ -1135,7 +968,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
   function finish(taste, result) {
     var r = roomOf(taste), first = !(visit[taste] && visit[taste].done);
     result.done = true; visit[taste] = result; saveVisit(); track('taste_done', { room_id: r.id }); refreshStamps();
-    if (first || kiosk) { flyStamp(r); party = true; }
+    if (first || kiosk) flyStamp(r);
   }
   function flyStamp(r) {
     var tk = $('tick'), bump = function () { tk.classList.remove('bump'); void tk.offsetWidth; tk.classList.add('bump'); me.classList.remove('hop'); void me.offsetWidth; me.classList.add('hop'); };
@@ -1336,7 +1169,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     track('language_selected', { to_language: l });
   }
   var toastT;
-  function toast(msg, ms) { var b = $('toast'); b.firstChild.textContent = msg; b.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { b.classList.remove('on'); }, ms || 2200); }
+  function toast(msg) { var b = $('toast'); b.firstChild.textContent = msg; b.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { b.classList.remove('on'); }, 2200); }
   function share() {
     var url = location.origin + location.pathname + '?lang=' + lang; track('share', {});
     var copy = function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { toast(t.copied); }, function () {}); };
@@ -1364,7 +1197,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     var idle; var arm = function () {
       clearTimeout(idle); idle = setTimeout(function () {
         if (!$('overlay').hidden) closeFull();
-        visit = {}; ui = freshUi(); kioskSeen = []; entered = false; hinted = false; io.disconnect(); here = 0; if (mode3d) { endTour(true); closeCard(); closePanel(true); document.body.classList.remove('inhall'); if (H3) H3.reset(); } build(); hall.scrollLeft = 0; if (mode3d) openPanel(0);
+        visit = {}; ui = freshUi(); kioskSeen = []; entered = false; hinted = false; io.disconnect(); here = 0; if (mode3d) { closePanel(true); if (H3) H3.reset(); } build(); hall.scrollLeft = 0; if (mode3d) openPanel(0);
       }, 120000);
     };
     ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { window.addEventListener(ev, arm, { passive: true }); });
