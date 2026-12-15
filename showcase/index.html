@@ -455,7 +455,8 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 <script src="data.js"></script>
 <script src="tastes.js"></script>
 <script src="sound.js"></script>
-<script type="module" src="hall3d.js"></script>
+<script defer src="vendor/three.min.js"></script>
+<script defer src="hall3d.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -888,15 +889,20 @@ html[lang="ar"] #bubble b{letter-spacing:0}
   function start3d() {
     if (H3 || !mode3d || !window.CP_HALL3D || !window.CP_HALL3D.supported()) return;
     try {
+      if (!$('gl').clientHeight) throw new Error('no room for the canvas');
       H3 = window.CP_HALL3D.create({
         canvas: $('gl'), bubble: $('bubble'), rooms: C.rooms, windows: SKY.map(function (k, i) { return windowSvg(i); }),
         text: screenText, banner: function () { return { eyebrow: t.eyebrow }; }, lang: function () { return lang; },
         onNear: near3d, onArrive: function (i, open) { if (open) openPanel(i); }, onStep: function () { SND.walking(); }
       });
       if (entered) H3.enter();
-    } catch (e) { leave3d(); }
+    } catch (e) { leave3d(String(e && e.message || e)); }
   }
-  function leave3d() { if (!mode3d) return; mode3d = false; document.body.classList.remove('mode3d'); closePanel(true); io.disconnect(); build(); }
+  function leave3d(why) {
+    if (!mode3d) return; mode3d = false; document.body.classList.remove('mode3d'); closePanel(true); io.disconnect(); build();
+    track('flat_fallback', { reason: String(why || '').slice(0, 80) }); try { console.warn('Exhibition: 3D hall not started (' + why + '). Showing the flat hall.'); } catch (e) {}
+    toast(t.no3d);
+  }
   function say(i) {
     if (i === 0) return t.hostHi; if (i === N + 1) return t.exitHi;
     var r = C.rooms[i - 1]; return visit[r.taste] && visit[r.taste].done ? t.guideAfter : t.rooms[r.id].wall + ' ' + t.guideTry;
@@ -928,7 +934,8 @@ html[lang="ar"] #bubble b{letter-spacing:0}
   if (want3d) {
     mode3d = true; document.body.classList.add('mode3d');
     if (window.CP_HALL3D) setTimeout(start3d, 0); else window.addEventListener('cp-hall3d-ready', start3d);
-    setTimeout(function () { if (!H3) leave3d(); }, 9000);                 /* the 3D code did not load: use the flat hall */
+    window.addEventListener('cp-hall3d-failed', function () { leave3d(window.CP_HALL3D_FAILED || 'failed'); });
+    setTimeout(function () { if (!H3) leave3d('timeout'); }, 12000);        /* the 3D code did not load: use the flat hall */
   }
 
   /* ---------- the four tastes ---------- */

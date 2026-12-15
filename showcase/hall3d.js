@@ -1,8 +1,12 @@
 /* The 3D exhibition hall: a room the visitor walks around in first person.
    Four screens stand in the space with a Y+ guide beside each, other
    attendees wander, and the page (index.html) opens its panels when the
-   visitor steps up to a screen. Uses three.js (vendor/, MIT licence). */
-import * as THREE from './vendor/three.module.min.js';
+   visitor steps up to a screen. Uses three.js (vendor/three.min.js, MIT licence),
+   loaded as an ordinary script before this one. */
+(function () {
+'use strict';
+const THREE = window.THREE;
+if (!THREE) { window.CP_HALL3D_FAILED = 'three.js did not load'; window.dispatchEvent(new Event('cp-hall3d-failed')); return; }
 
 const PLUS = 'M59.8 14h22L70.8 40.5h26.7l-11 19H59.9L44.6 86h-22l15.3-26.5H2.5l11-19h35.4z';
 const HALL = { x0: -14, x1: 14, z0: -7.5, z1: 7.5, h: 5.2 };
@@ -341,3 +345,4 @@ function create(o) {
 
 window.CP_HALL3D = { create, supported };
 window.dispatchEvent(new Event('cp-hall3d-ready'));
+})();

@@ -22,7 +22,7 @@ Browsers without 3D support, visitors who ask their device for reduced motion, a
 - `data.js`: all exhibition text in EN / AR / FR / IT, the room list, links, the opening notice and the credits. Edit content here.
 - `tastes.js`: the content of the four tastes. **Generated**, do not edit by hand.
 - `build_tastes.py`: rebuilds `tastes.js` from the interactives' own JSON files. Run it after changing those files: `python3 showcase/build_tastes.py path/to/yplus-website`.
-- `hall3d.js`: the 3D room, the guides, the attendees and the walking controls. It uses three.js, kept in `vendor/` (MIT licence), so nothing is loaded from another site.
+- `hall3d.js`: the 3D room, the guides, the attendees and the walking controls. It uses three.js, kept in `vendor/three.min.js` (MIT licence), so nothing is loaded from another site.
 - `sound.js`: the ambient music and sound effects. Everything is generated in the browser (a slow piece in maqam Bayati with plucked notes, plus footsteps, the stamp, the door and so on), so there are no audio files. Visitors can switch it off with the speaker button. To use a recorded track instead, set `music` in `data.js`.
 - `bar.js`: a "Exhibition / Next room" bar for visitors who open a room in its own tab from the exhibition (`?from=showcase`). Each interactive loads it with `<script src="../showcase/bar.js" defer></script>`. It does nothing for direct visits or inside the hall.
 - `assets/og.png`: the image shown when the link is shared.
