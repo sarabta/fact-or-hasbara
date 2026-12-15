@@ -441,7 +441,8 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 #story b{color:var(--tealInk)}
 #story p{font-size:19px;line-height:1.35;font-weight:600;color:var(--navy)}
 #story .b{min-height:46px;font-size:15.5px}
-#story img.pic{width:100%;max-height:36vh;object-fit:cover;object-position:50% 30%;border-radius:12px;display:block}
+#story img.pic{width:100%;max-height:34vh;object-fit:contain;border-radius:12px;display:block;background:var(--surface2)}
+@media (min-width:600px){.mode3d #story.haspic{width:min(640px,calc(100vw - 24px));grid-template-columns:200px 1fr;align-items:start;column-gap:18px}#story.haspic img.pic{grid-row:1 / 6;max-height:none;object-fit:cover}}
 #story .more{font-size:15px;font-weight:400;line-height:1.45;color:var(--muted)}
 #story .opts{display:grid;gap:8px}
 #story .opts .b{width:100%;justify-content:flex-start;text-align:start}
@@ -475,6 +476,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
   #prompt kbd{display:none}
   .mode3d #bubble{width:240px;margin-left:-120px}
   .mode3d.inhall #minimap{width:132px;height:74px}
+  .mode3d.inhall .hint3d,.mode3d.inhall .toast{top:calc(var(--topH) + 104px)}
   #hud button{min-height:36px;padding:0 12px;font-size:13px}
   .mode3d.touring #tourbar{font-size:13.5px;padding-inline-start:14px;gap:6px}
   #tourbar button{min-height:38px;padding:0 13px;font-size:14px}
@@ -965,7 +967,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     if (mode3d || !hasGL) return; mode3d = true; why3d = ''; document.body.classList.add('mode3d'); io.disconnect(); build(); openPanel(0);
     if (window.CP_HALL3D) start3d(); else { window.addEventListener('cp-hall3d-ready', start3d); setTimeout(function () { if (!H3) leave3d('the 3D code did not load'); }, 12000); }
   }
-  function card(nodes) { var box = $('story'); box.textContent = ''; nodes.forEach(function (n) { if (n) box.appendChild(n); }); box.classList.add('on'); return box; }
+  function card(nodes) { var box = $('story'); box.textContent = ''; box.classList.toggle('haspic', !!(nodes[0] && nodes[0].tagName === 'IMG')); nodes.forEach(function (n) { if (n) box.appendChild(n); }); box.classList.add('on'); return box; }
   function closeCard() { $('story').classList.remove('on'); }
   function storyIdx(id) { var S = C.stories || []; for (var i = 0; i < S.length; i++) if (S[i].id === id) return i; return 0; }
   function showStory(j) {

@@ -318,16 +318,7 @@ function create(o) {
   function drawStory(g, w, h, j) {
     const st = o.stories()[j]; g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); if (!st) return;
     const ar = rtl() && st.ar, txt = ar ? st.ar : st.text, L = o.labels(), im = pics[j];
-    if (im) {                                   /* the photo, with the caption over its foot */
-      cover(g, im, 0, 0, w, h);
-      const gr = g.createLinearGradient(0, h * 0.42, 0, h); gr.addColorStop(0, 'rgba(0,20,45,0)'); gr.addColorStop(0.55, 'rgba(0,20,45,.72)'); gr.addColorStop(1, 'rgba(0,20,45,.92)'); g.fillStyle = gr; g.fillRect(0, h * 0.42, w, h * 0.58);
-      playBadge(g, 74, 74, 40);
-      g.fillStyle = '#FFFFFF'; g.textBaseline = 'alphabetic'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start'; storyFont(g, 44, ar);
-      const words = String(txt).split(' '); let lines = 1, line = ''; words.forEach((wd) => { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > w - 80 && line) { lines++; line = wd; } else line = t; }); lines = Math.min(lines, 4);
-      wrap(g, txt, ar ? w - 40 : 40, h - 96 - (lines - 1) * 56, w - 80, 56, 4);
-      g.fillStyle = '#7FE0DE'; g.direction = 'ltr'; g.textAlign = 'left'; g.font = '600 24px "IBM Plex Mono", monospace'; g.fillText('@yplusmedia', 40, h - 36);
-      return;
-    }
+    if (im) { cover(g, im, 0, 0, w, h); return; }      /* the cover, as Y+ published it */
     g.fillStyle = '#002856'; g.fillRect(0, 0, w, 300); drawPlus(g, w - 300, -40, 380, 'rgba(0,174,172,.28)'); playBadge(g, 110, 150, 62);
     g.fillStyle = '#FFFFFF'; g.textBaseline = 'middle'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 34, 600, true); g.fillText(rtl() ? L.story : String(L.story).toUpperCase(), 200, 150, w - 230);
     g.fillStyle = '#002856'; g.textBaseline = 'top'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start'; storyFont(g, 54, ar); wrap(g, txt, ar ? w - 50 : 50, 350, w - 100, 70, 5);
@@ -338,22 +329,32 @@ function create(o) {
   function onWall(q, d) { const onX = q[2] === Math.PI / 2, off = q[2] === Math.PI ? -1 : 1; return onX ? [q[0] + d, q[1]] : [q[0], q[1] + off * d]; }
   function pool(q, w, h, y) { const p = onWall(q, 0.012); plane(w, h, flat(0xffffff, { map: poolTex, transparent: true, depthWrite: false, opacity: 0.9 }), p[0], y, p[1], q[2]); }
   const FRAMES = [[-4.0, HALL.z0, 0], [-2.6, HALL.z0, 0], [1.5, HALL.z0, 0], [2.9, HALL.z0, 0], [-3.7, HALL.z1, Math.PI], [2.2, HALL.z1, Math.PI], [7.8, HALL.z1, Math.PI]];
-  FRAMES.forEach((q, j) => {
-    const t = canvasTex(640, 800, (g, w, h) => drawStory(g, w, h, j)); redraw.push(t.paint);
+  function hang(q, j) {
+    const st = (o.stories() || [])[j] || {}, tall = !!st.img && st.h / st.w > 1.5, fh = tall ? 1.92 : 1.6, fw = tall ? fh * 9 / 16 : 1.28, cy = 2.36;
+    const t = canvasTex(tall ? 540 : 640, tall ? 960 : 800, (g, w, h) => drawStory(g, w, h, j)); redraw.push(t.paint);
     const onX = q[2] === Math.PI / 2, a = onWall(q, 0.03), b = onWall(q, 0.062);
-    pool(q, 2.5, 3.0, 2.5);
-    const fr = box(onX ? 0.05 : 1.36, 1.68, onX ? 1.36 : 0.05, navyM, a[0], 2.25, a[1]); fr.castShadow = false;
-    const pl = plane(1.28, 1.6, flat(0xffffff, { map: t.tex }), b[0], 2.25, b[1], q[2]); pl.userData.story = j; clickable.push(pl);
-  });
+    pool(q, fw + 1.3, fh + 1.5, cy + 0.25);
+    const fr = box(onX ? 0.05 : fw + 0.08, fh + 0.08, onX ? fw + 0.08 : 0.05, navyM, a[0], cy, a[1]); fr.castShadow = false;
+    const pl = plane(fw, fh, flat(0xffffff, { map: t.tex }), b[0], cy, b[1], q[2]); pl.userData.story = j; clickable.push(pl);
+    if (!st.img) return;
+    /* a small label under the print, as in a gallery */
+    const lb = canvasTex(512, 132, (g, w, h) => {
+      const s2 = (o.stories() || [])[j] || {}, ar = rtl() && s2.ar; g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.fillStyle = '#00AEAC'; g.fillRect(ar ? w - 8 : 0, 0, 8, h);
+      g.fillStyle = '#002856'; g.textBaseline = 'top'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start'; storyFont(g, 27, ar); wrap(g, ar ? s2.ar : s2.text, ar ? w - 28 : 28, 16, w - 56, 34, 2);
+      g.fillStyle = '#00807E'; g.direction = 'ltr'; g.textAlign = 'left'; g.font = '600 20px "IBM Plex Mono", monospace'; g.fillText('@yplusmedia  ▸', 28, h - 34);
+    }); redraw.push(lb.paint);
+    const c = onWall(q, 0.02), lp = plane(0.86, 0.222, flat(0xffffff, { map: lb.tex }), c[0], cy - fh / 2 - 0.2, c[1], q[2]); lp.userData.story = j; clickable.push(lp);
+  }
+  FRAMES.forEach(hang);
 
   /* the video wall: every story in turn */
   const LED = { x: 5.0, z: HALL.z1, i: 0, t: 0, fade: 1, cur: 0 };
   function drawSlide(g, w, h, j) {
     const st = o.stories()[j], L = o.labels(), im = pics[j]; g.fillStyle = '#001B3D'; g.fillRect(0, 0, w, h); if (!st) return;
-    const ar = rtl() && st.ar, txt = ar ? st.ar : st.text, pw = Math.round(h * 0.8);
+    const ar = rtl() && st.ar, txt = ar ? st.ar : st.text, pw = im ? Math.round(h * im.naturalWidth / im.naturalHeight) : Math.round(h * 0.8);
     if (im) { g.save(); g.globalAlpha = 0.32; try { g.filter = 'blur(26px)'; } catch (e) {} cover(g, im, -40, -40, w + 80, h + 80); g.restore(); g.fillStyle = 'rgba(0,20,45,.5)'; g.fillRect(0, 0, w, h); cover(g, im, 0, 0, pw, h); }
     else { g.fillStyle = '#002856'; g.fillRect(0, 0, pw, h); drawPlus(g, pw / 2 - 190, h / 2 - 190, 380, '#00AEAC'); }
-    playBadge(g, 70, 70, 36);
+    if (!im) playBadge(g, 70, 70, 36);
     const x0 = pw + 56, tw = w - x0 - 56;
     g.fillStyle = '#7FE0DE'; g.textBaseline = 'top'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 30, 600, true); g.fillText(rtl() ? L.nowShowing : String(L.nowShowing).toUpperCase(), x0, 56, tw);
     g.fillStyle = '#FFFFFF'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start'; storyFont(g, 58, ar); const n = wrap(g, txt, ar ? w - 56 : x0, 130, tw, 72, 5);
@@ -384,8 +385,9 @@ function create(o) {
     g.fillStyle = '#002856'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start'; storyFont(g, 104, ar); const n = wrap(g, txt, ar ? w - 60 : 60, 210, w - 120, 124, 4);
     g.fillStyle = '#00807E'; g.direction = rtl() ? 'rtl' : 'ltr'; font(g, 40, 600); g.textAlign = 'start'; g.fillText(o.labels().quoteBy + '  ▸', rtl() ? w - 60 : 60, 240 + n * 124, w - 120);
   }); redraw.push(quoteT.paint);
-  const quoteP = plane(5.0, 2.5, flat(0xffffff, { map: quoteT.tex, transparent: true }), HALL.x0 + 0.03, 2.5, -4.5, Math.PI / 2); quoteP.userData.story = (o.quote() || {}).story || 0; clickable.push(quoteP);
-  pool([HALL.x0, -4.5, Math.PI / 2], 6.4, 4.2, 2.6);
+  const quoteP = plane(4.3, 2.15, flat(0xffffff, { map: quoteT.tex, transparent: true }), HALL.x0 + 0.03, 2.55, -4.05, Math.PI / 2); quoteP.userData.story = (o.quote() || {}).story || 0; clickable.push(quoteP);
+  pool([HALL.x0, -4.05, Math.PI / 2], 5.6, 3.8, 2.6);
+  if (((o.stories() || [])[quoteP.userData.story] || {}).img) hang([HALL.x0, -6.75, Math.PI / 2], quoteP.userData.story);
 
   /* the numbers, with their sources, as Y+ published them */
   const numT = canvasTex(1280, 900, (g, w, h) => {
@@ -433,7 +435,7 @@ function create(o) {
     [[0.12, 0.1], [-0.15, -0.05]].forEach((c) => { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.028, 0.09, 10), mat(0xF7F3EA)); cup.position.set(p[0] + c[0], 1.145, p[1] + c[1]); scene.add(cup); });
     obstacles.push({ x: p[0], z: p[1], r: 0.6 });
   });
-  [[-13.2, -6.7], [-13.2, 6.7], [13.2, 6.7], [13.2, -6.7]].forEach((p) => {
+  [[-13.2, 6.7], [13.2, 6.7], [13.2, -6.7]].forEach((p) => {
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.5, 16), mat(0xC8734A)); pot.position.set(p[0], 0.25, p[1]); pot.castShadow = true; scene.add(pot);
     const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.1, 8), mat(0x5B4A36)); tr.position.set(p[0], 1.05, p[1]); scene.add(tr);
     [[0, 1.85, 0, 0.5], [0.25, 1.6, 0.1, 0.33], [-0.22, 1.65, -0.12, 0.3]].forEach((b) => { const l = new THREE.Mesh(new THREE.SphereGeometry(b[3], 14, 10), mat(0x7FA677)); l.position.set(p[0] + b[0], b[1], p[1] + b[2]); l.castShadow = true; scene.add(l); });
@@ -481,7 +483,7 @@ function create(o) {
   const plusShape = new THREE.Shape();
   [[59.8, 14], [81.8, 14], [70.8, 40.5], [97.5, 40.5], [86.5, 59.5], [59.9, 59.5], [44.6, 86], [22.6, 86], [37.9, 59.5], [2.5, 59.5], [13.5, 40.5], [48.9, 40.5]].forEach((p, i) => { const x = (p[0] - 50) / 100, y = (50 - p[1]) / 100; if (i) plusShape.lineTo(x, y); else plusShape.moveTo(x, y); });
   const plusGeo = new THREE.ExtrudeGeometry(plusShape, { depth: 0.2, bevelEnabled: false }); plusGeo.translate(0, 0, -0.1);
-  const HIDDEN = [[-8.75, 1.34, 3.6], [-12.9, 0.95, -5.6], [3.0, 1.42, 3.9], [13.25, 1.5, -5.9], [-0.5, 3.72, 5.4]].map((p, id) => {
+  const HIDDEN = [[-8.75, 1.34, 3.6], [-11.35, 0.8, -2.75], [3.0, 1.42, 3.9], [13.25, 1.5, -5.9], [-0.5, 3.72, 5.4]].map((p, id) => {
     const m = new THREE.Mesh(plusGeo, new THREE.MeshStandardMaterial({ color: TEAL, emissive: TEAL, emissiveIntensity: 0.55, roughness: 0.4 })); m.position.set(p[0], p[1], p[2]); m.scale.setScalar(0.27); m.userData.plus = id; scene.add(m); clickable.push(m);
     const halo = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.2, 28), flat(TEAL, { transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide })); halo.position.copy(m.position); scene.add(halo);
     return { m, halo, id, y: p[1], gone: false, fly: 0 };

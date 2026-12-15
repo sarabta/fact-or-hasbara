@@ -48,21 +48,23 @@ window.CP_SHOWCASE = {
     ar: 'نسرد القصص من فلسطين إلى العالم'
   },
 
-  /* The walls of the 3D hall carry real Y+ Instagram posts, in the words of their
-     own captions. The first seven hang as framed prints; all of them play on the
-     video wall. `img` (a picture file in assets/ig/) and `ar` are optional:
-     without a picture the frame shows a designed text card instead. */
+  /* The walls of the 3D hall carry real Y+ Instagram posts: the cover picture of each
+     post (in assets/ig/, with its size in w and h) and the words of its own caption.
+     The first seven hang as framed prints; all of them play on the video wall.
+     `img` and `ar` are optional: without a picture the frame shows a text card. */
   stories: [
-    { id: 'DgHlWgPDaLh', text: 'In Palestine, olive season is more than a harvest.', more: 'It is children riding home among the sacks, familiar hands gathering the fruit, and memories passed from one generation to the next.' },
-    { id: 'Dg4gbhujz0u', text: 'He recalls the era when Shamouti oranges from this region were exported to Europe.', more: 'Today, he discusses the loss of arable land, the vulnerability of olive trees, and the challenges faced by farmers. Nevertheless, a new generation is returning to agriculture.' },
-    { id: 'DgnVyofDjWd', text: 'A child’s education should never be a tool of control.', more: 'In Jerusalem, restrictions on teachers and pressure on schools put Palestinian students’ right to learn at risk.' },
-    { id: 'DgVURu7DTiq', text: 'He made it out of prison. But the pain came home with him.', more: 'Dr. Mazen shares a deeply personal testimony about what he endured behind prison walls and the scars that remain long after release.' },
-    { id: 'DgzW84jDhFZ', text: 'Not every story about Jerusalem begins with a place.', ar: 'مش كل قصة عن القدس بتبدأ من المكان.', more: 'Sometimes, it begins with a person whose impact outlived their lifetime. Every Friday, we uncover a Palestinian story worth remembering.' },
-    { id: 'DgaMuwGNiye', text: 'They came at night with tyres and fire, and burned the Church of St. George in Taybeh.', more: 'Taybeh is the last fully Christian village in the West Bank. Hours earlier, 15 European diplomats had been there. Taybeh is still here.' },
-    { id: 'Df1j096iKFI', text: 'Behind every incident is a human story.', more: 'Families, homes and daily life affected by settler attacks in the West Bank. Moments that are often reduced to headlines, but lived by real people.' },
-    { id: 'DgCYdZMmIjK', text: 'Not every prison has bars. Sometimes, it’s your own home.', more: 'House arrest confines an entire life to the place that should feel safest.' },
-    { id: 'DgfCC0ACBE-', text: 'Gaza now has the largest group of child amputees in modern history.', more: 'These children don’t need our pity. They need prosthetics, rehabilitation, and the right to walk into their future.' },
-    { id: 'DgroiWoAWuI', text: 'There is a kind of harm that doesn’t make the news.', more: 'It isn’t a single strike. It’s what comes after.' }
+    { id: 'DgHlWgPDaLh', img: 'assets/ig/DgHlWgPDaLh.jpg', w: 480, h: 853, text: 'In Palestine, olive season is more than a harvest.', more: 'It is children riding home among the sacks, familiar hands gathering the fruit, and memories passed from one generation to the next.' },
+    { id: 'Dg4gbhujz0u', img: 'assets/ig/Dg4gbhujz0u.jpg', w: 480, h: 853, text: 'He recalls the era when Shamouti oranges from this region were exported to Europe.', more: 'Today, he discusses the loss of arable land, the vulnerability of olive trees, and the challenges faced by farmers. Nevertheless, a new generation is returning to agriculture.' },
+    { id: 'Df97b_OGepu', img: 'assets/ig/Df97b_OGepu.jpg', w: 480, h: 853, text: 'Wait .. wait: Reem Banna', ar: 'استنى .. استنى: ريم بنّا', more: 'Not every story about Jerusalem begins with a place. Sometimes, it begins with a person whose impact outlived their lifetime. Every Friday, we uncover a Palestinian story worth remembering.' },
+    { id: 'DgP9A0BCcC1', img: 'assets/ig/DgP9A0BCcC1.jpg', w: 480, h: 853, text: 'Wait .. wait: Naji al-Ali', ar: 'استنى .. استنى: ناجي العلي', more: 'Not every story about Jerusalem begins with a place. Sometimes, it begins with a person whose impact outlived their lifetime. Every Friday, we uncover a Palestinian story worth remembering.' },
+    { id: 'DgzW84jDhFZ', img: 'assets/ig/DgzW84jDhFZ.jpg', w: 480, h: 853, text: 'Wait .. wait: Walid Daqqa', ar: 'استنى .. استنى: وليد دقّة', more: 'Not every story about Jerusalem begins with a place. Sometimes, it begins with a person whose impact outlived their lifetime. Every Friday, we uncover a Palestinian story worth remembering.' },
+    { id: 'DgnVyofDjWd', img: 'assets/ig/DgnVyofDjWd.jpg', w: 480, h: 853, text: 'A child’s education should never be a tool of control.', more: 'In Jerusalem, restrictions on teachers and pressure on schools put Palestinian students’ right to learn at risk.' },
+    { id: 'DgVURu7DTiq', img: 'assets/ig/DgVURu7DTiq.jpg', w: 480, h: 600, text: 'He made it out of prison. But the pain came home with him.', more: 'Dr. Mazen shares a deeply personal testimony about what he endured behind prison walls and the scars that remain long after release.' },
+    { id: 'DgCYdZMmIjK', img: 'assets/ig/DgCYdZMmIjK.jpg', w: 480, h: 853, text: 'Not every prison has bars. Sometimes, it’s your own home.', more: 'House arrest confines an entire life to the place that should feel safest.' },
+    { id: 'DgaMuwGNiye', img: 'assets/ig/DgaMuwGNiye.jpg', w: 480, h: 853, text: 'They came at night with tyres and fire, and burned the Church of St. George in Taybeh.', more: 'Taybeh is the last fully Christian village in the West Bank. Hours earlier, 15 European diplomats had been there. Taybeh is still here.' },
+    { id: 'Df1j096iKFI', img: 'assets/ig/Df1j096iKFI.jpg', w: 480, h: 853, text: 'Behind every incident is a human story.', more: 'Families, homes and daily life affected by settler attacks in the West Bank. Moments that are often reduced to headlines, but lived by real people.' },
+    { id: 'DgfCC0ACBE-', img: 'assets/ig/DgfCC0ACBE-.jpg', w: 480, h: 602, text: 'Gaza now has the largest group of child amputees in modern history.', more: 'These children don’t need our pity. They need prosthetics, rehabilitation, and the right to walk into their future.' },
+    { id: 'DgroiWoAWuI', img: 'assets/ig/DgroiWoAWuI.jpg', w: 480, h: 600, text: 'There is a kind of harm that doesn’t make the news.', more: 'It isn’t a single strike. It’s what comes after.' }
   ],
   /* The line lettered on the wall by the doors, and the two posts behind the numbers board
      (the figures and their sources are in each language’s `numbers` below). */
