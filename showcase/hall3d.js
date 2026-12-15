@@ -271,7 +271,7 @@ function create(o) {
   const v3 = new THREE.Vector3();
   function frame() {
     requestAnimationFrame(frame); if (!running) return;
-    const dt = Math.min(0.05, clock.getDelta()), T = clock.elapsedTime;
+    const dt = Math.min(0.1, clock.getDelta()), T = clock.elapsedTime;
     let moving = 0;
     if (!active) me.yaw = ST[0].yaw + Math.sin(T * 0.25) * 0.22;          /* before the visitor walks in: a slow look round */
     else if (!paused) {
