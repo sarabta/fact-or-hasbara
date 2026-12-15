@@ -143,7 +143,8 @@ function create(o) {
     g.fillText(rtl() ? o.banner().eyebrow : String(o.banner().eyebrow).toUpperCase(), 60, 90);
     g.fillStyle = '#002856'; g.font = '700 190px "IBM Plex Sans", system-ui, sans-serif'; g.fillText('Communicating', 50, 170);
     g.fillStyle = '#00AEAC'; g.fillText('Palestine', 50, 370);
-    drawLogo(g, 60, 590, 96);
+    const tg = o.labels().tagline, lw = drawLogo(g, 60, 590, 96);
+    g.fillStyle = '#5A6577'; g.textBaseline = 'middle'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 44, 500); g.fillText(tg, 60 + lw + 36, 640, 1150);
   }); redraw.push(banner.paint);
   plane(10.2, 3.6, flat(0xffffff, { map: banner.tex, transparent: true }), HALL.x1 - 0.03, 2.55, 1.4, -Math.PI / 2);
   /* the doors behind the visitor */
@@ -302,18 +303,27 @@ function create(o) {
     g.fillStyle = '#002856'; g.fillRect(0, 0, w, h); drawPlus(g, w - 330, 40, 420, '#00AEAC');
     g.textBaseline = 'top'; g.fillStyle = '#7FE0DE'; font(g, 34, 600, true); g.fillText(rtl() ? L.eyebrow : String(L.eyebrow).toUpperCase(), x0, 500, w - 88);
     g.fillStyle = '#FFFFFF'; font(g, 96, 700); g.fillText(L.welcome, x0, 560, w - 88);
-    font(g, 40, 500); g.fillStyle = '#C9D6EA'; wrap(g, L.lede, x0, 700, w - 88, 54, 7);
+    font(g, 44, 600); g.fillStyle = '#C9D6EA'; wrap(g, L.tagline, x0, 700, w - 88, 60, 6);
     g.fillStyle = '#FFFFFF'; g.fillRect(0, h - 190, w, 190); drawLogo(g, 44, h - 150, 100);
   });
 
-  /* posters in the Y+ quote style, with lines from the four pieces */
-  [[-3.3, HALL.z0, 0], [2.3, HALL.z0, 0], [2.5, HALL.z1, Math.PI], [7.4, HALL.z1, Math.PI]].forEach((q, j) => {
-    const t = canvasTex(720, 720, (g, w, h) => {
-      const txt = (o.quotes()[j] || ''), x0 = textDir(g, 70, 70, w);
-      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.fillStyle = '#00AEAC'; g.font = '700 150px Georgia, serif'; g.textBaseline = 'top'; g.fillText(rtl() ? '”' : '“', x0, 40);
-      g.fillStyle = '#002856'; font(g, 50, 700); wrap(g, txt, x0, 190, w - 140, 66, 6); drawLogo(g, w - 190, h - 130, 80);
+  /* story posters: real Y+ stories, each one opens its reel */
+  [[-3.3, HALL.z0, 0], [2.3, HALL.z0, 0], [2.5, HALL.z1, Math.PI], [7.4, HALL.z1, Math.PI], [HALL.x0, -4.3, Math.PI / 2], [HALL.x0, 4.0, Math.PI / 2]].forEach((q, j) => {
+    const t = canvasTex(640, 800, (g, w, h) => {
+      const st = o.stories()[j]; if (!st) { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); return; }
+      const ar = rtl() && st.ar, txt = ar ? st.ar : st.text, L = o.labels();
+      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.fillStyle = '#002856'; g.fillRect(0, 0, w, 300);
+      drawPlus(g, w - 300, -40, 380, 'rgba(0,174,172,.28)');
+      g.fillStyle = '#00AEAC'; g.beginPath(); g.arc(110, 150, 62, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(92, 116); g.lineTo(92, 184); g.lineTo(148, 150); g.closePath(); g.fill();
+      g.fillStyle = '#FFFFFF'; g.textBaseline = 'middle'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 34, 600, true); g.fillText(rtl() ? L.story : String(L.story).toUpperCase(), 200, 150, w - 230);
+      g.fillStyle = '#002856'; g.textBaseline = 'top'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start';
+      g.font = '700 46px ' + (ar ? '"IBM Plex Sans Arabic", ' : '') + '"IBM Plex Sans", system-ui, sans-serif'; wrap(g, txt, ar ? w - 50 : 50, 350, w - 100, 62, 5);
+      g.fillStyle = '#00807E'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 30, 700); g.fillText(L.watch + '  ▸', 50, h - 96, w - 240); drawLogo(g, w - 170, h - 120, 76);
     }); redraw.push(t.paint);
-    const off = q[2] === 0 ? 0.03 : -0.03; box(1.5, 1.5, 0.05, navyM, q[0], 2.3, q[1] + off * 0.9).castShadow = false; plane(1.4, 1.4, flat(0xffffff, { map: t.tex }), q[0], 2.3, q[1] + off * 2, q[2]);
+    const onX = q[2] === Math.PI / 2, off = q[2] === Math.PI ? -1 : 1;
+    const fx = onX ? q[0] + 0.03 : q[0], fz = onX ? q[1] : q[1] + off * 0.03;
+    const fr = box(onX ? 0.05 : 1.36, 1.68, onX ? 1.36 : 0.05, navyM, fx, 2.25, fz); fr.castShadow = false;
+    const pl = plane(1.28, 1.6, flat(0xffffff, { map: t.tex }), onX ? q[0] + 0.06 : q[0], 2.25, onX ? q[1] : q[1] + off * 0.06, q[2]); pl.userData.story = j; clickable.push(pl);
   });
 
   /* standing tables where people talk, and plants */
@@ -393,6 +403,7 @@ function create(o) {
     if (!drag) return; const d = drag; drag = null; if (d.moved || performance.now() - d.t > 600 || paused) return;
     const r = o.canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(clickable, false)[0];
+    if (hit && hit.object.userData.story != null) { if (o.onStory) o.onStory(hit.object.userData.story); return; }
     if (hit) return goTo(hit.object.userData.station, !!ST[hit.object.userData.station].screen || !!ST[hit.object.userData.station].desk);
     const f = ray.intersectObject(floor, false)[0];
     if (f) { const p = { x: f.point.x, z: f.point.z }; resolve(p); me.target = p; me.going = null; me.turnTo = null; mark.position.set(p.x, 0.02, p.z); mark.visible = true; }

@@ -42,6 +42,23 @@ window.CP_SHOWCASE = {
     disclaimer: { en: '', ar: '', fr: '', it: '' }
   },
 
+  /* The Y+ line, as on the Instagram profile. Shown on the welcome banner and the far wall. */
+  tagline: {
+    en: 'Storytelling platform bringing human stories from Palestine to the world',
+    ar: 'نسرد القصص من فلسطين إلى العالم'
+  },
+
+  /* Story posters on the walls of the 3D hall: real Y+ reels, in the words of
+     their own captions. Up to six. Replace them whenever you like; `ar` is optional. */
+  stories: [
+    { text: 'Not every prison has bars. Sometimes, it’s your own home.', url: 'https://www.instagram.com/p/DgCYdZMmIjK/' },
+    { text: 'In Palestine, olive season is more than a harvest.', url: 'https://www.instagram.com/p/DgHlWgPDaLh/' },
+    { text: 'He recalls the era when Shamouti oranges from this region were exported to Europe.', url: 'https://www.instagram.com/p/Dg4gbhujz0u/' },
+    { text: 'A child’s education should never be a tool of control.', url: 'https://www.instagram.com/p/DgnVyofDjWd/' },
+    { text: 'He made it out of prison. But the pain came home with him.', url: 'https://www.instagram.com/p/DgVURu7DTiq/' },
+    { text: 'Not every story about Jerusalem begins with a place.', ar: 'مش كل قصة عن القدس بتبدأ من المكان.', url: 'https://www.instagram.com/p/DgzW84jDhFZ/' }
+  ],
+
   links: {
     site: 'https://yplus.ps',
     story: 'https://yplus.ps/your-story/',
@@ -137,6 +154,8 @@ window.CP_SHOWCASE = {
       no3d: 'The 3D hall could not start on this device. This is the flat version.',
       try3d: 'Try the 3D hall',
       welcome: 'Welcome',
+      storyLabel: 'A story from Y+',
+      watchIg: 'Watch on Instagram',
       tryScreen: 'Try this screen',
       seeTicket: 'See your ticket',
       stepBack: 'Step back',
@@ -235,6 +254,8 @@ window.CP_SHOWCASE = {
       no3d: 'تعذّر تشغيل القاعة ثلاثية الأبعاد على هذا الجهاز. هذه هي النسخة المسطّحة.',
       try3d: 'جرّب القاعة ثلاثية الأبعاد',
       welcome: 'أهلاً بكم',
+      storyLabel: 'قصة من Y+\u200E',
+      watchIg: 'شاهد على إنستغرام',
       tryScreen: 'جرّب هذه الشاشة',
       seeTicket: 'شاهد تذكرتك',
       stepBack: 'ابتعد عن الشاشة',
@@ -333,6 +354,8 @@ window.CP_SHOWCASE = {
       no3d: 'La salle en 3D n’a pas pu démarrer sur cet appareil. Voici la version à plat.',
       try3d: 'Essayer la salle en 3D',
       welcome: 'Bienvenue',
+      storyLabel: 'Un récit de Y+',
+      watchIg: 'Voir sur Instagram',
       tryScreen: 'Essayer cet écran',
       seeTicket: 'Voir votre billet',
       stepBack: 'Reculer',
@@ -431,6 +454,8 @@ window.CP_SHOWCASE = {
       no3d: 'La sala 3D non è partita su questo dispositivo. Questa è la versione piatta.',
       try3d: 'Prova la sala 3D',
       welcome: 'Benvenuti',
+      storyLabel: 'Una storia di Y+',
+      watchIg: 'Guarda su Instagram',
       tryScreen: 'Prova questo schermo',
       seeTicket: 'Guarda il tuo biglietto',
       stepBack: 'Fai un passo indietro',

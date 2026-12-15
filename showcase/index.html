@@ -436,6 +436,11 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 .mode3d .hint3d.on{display:flex}
 .hint3d span{background:rgba(0,40,86,.86);color:#fff;font-size:14px;font-weight:500;padding:8px 16px;border-radius:999px;text-align:center;max-width:92vw}
 .alt{display:inline-block;margin-top:10px;font-size:13.5px;color:var(--muted)}
+#story{display:none}
+.mode3d #story.on{display:grid;gap:10px;position:fixed;z-index:8;left:0;right:0;bottom:calc(var(--floorH) + 16px);margin-inline:auto;width:min(460px,calc(100vw - 24px));background:var(--surface);border:2px solid var(--navy);border-radius:18px;padding:16px 18px;box-shadow:0 16px 44px rgba(0,40,86,.28);animation:pop .3s both}
+#story b{color:var(--tealInk)}
+#story p{font-size:19px;line-height:1.35;font-weight:600;color:var(--navy)}
+#story .b{min-height:46px;font-size:15.5px}
 @media (max-width:860px){
   .mode3d .bay.is-open{top:8px;width:calc(100vw - 12px);height:calc(100% - var(--floorH) - 16px);border-radius:18px;padding:12px 10px}
   .mode3d #pclose.on{top:calc(var(--topH) + 14px);inset-inline-end:14px;min-height:36px;padding:0 12px;font-size:13px}
@@ -485,6 +490,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 <div id="prompt"><button type="button" id="promptBtn"></button></div>
 <button type="button" id="pclose"></button>
 <div class="hint3d" id="hint3d"><span></span></div>
+<div id="story" role="dialog"></div>
 
 <footer class="floor" id="floor">
   <div class="me" id="me" aria-hidden="true">
@@ -754,7 +760,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
       side.appendChild(h('div', { class: 'card' }, h('h3', { text: t.shareTitle }), h('p', { text: t.shareText }), h('div', { class: 'act' }, h('button', { class: 'b pri', type: 'button', onclick: share, text: t.shareBtn }))));
       side.appendChild(h('div', { class: 'card' }, h('h3', { text: t.storyTitle }), h('p', { text: t.storyText }), h('div', { class: 'act' }, h('a', { class: 'b soft', href: C.links.story, target: '_blank', rel: 'noopener', text: t.storyBtn }))));
       var soc = h('div', { class: 'act' }); C.links.social.forEach(function (x) { soc.appendChild(h('a', { class: 'b soft', href: x[1], target: '_blank', rel: 'noopener', text: x[0] })); });
-      side.appendChild(h('div', { class: 'card' }, h('h3', { text: t.followTitle }), soc));
+      side.appendChild(h('div', { class: 'card' }, h('h3', { text: t.followTitle }), C.tagline ? h('p', { text: C.tagline[lang] || C.tagline.en }) : null, soc));
     }
     var cr = C.credits || {}, line = (cr.line || {})[lang] || (cr.line || {}).en || '', disc = (cr.disclaimer || {})[lang] || (cr.disclaimer || {}).en || '', logos = cr.logos || [];
     if (logos.length || line) {
@@ -897,9 +903,10 @@ html[lang="ar"] #bubble b{letter-spacing:0}
       H3 = window.CP_HALL3D.create({
         canvas: $('gl'), bubble: $('bubble'), rooms: C.rooms, windows: SKY.map(function (k, i) { return windowSvg(i); }),
         text: screenText, banner: function () { return { eyebrow: t.eyebrow }; }, lang: function () { return lang; }, calm: reduce,
-        logo: window.CP_LOGO || '', quotes: function () { return tt.quotes || []; },
+        logo: window.CP_LOGO || '',
         roll: function (i) { var r = C.rooms[i - 1], rt = t.rooms[r.id]; return { num: t.room + ' 0' + i, title: rt.title, text: rt.wall, meta: rt.kind + ' · ' + rt.time }; },
-        labels: function () { return { welcome: t.welcome, exit: t.exit, eyebrow: t.eyebrow, lede: t.lede }; },
+        labels: function () { return { welcome: t.welcome, exit: t.exit, eyebrow: t.eyebrow, lede: t.lede, story: t.storyLabel, watch: t.watchIg, tagline: (C.tagline || {})[lang] || (C.tagline || {}).en || '' }; },
+        stories: function () { return C.stories || []; }, onStory: showStory,
         onNear: near3d, onArrive: function (i, open) { if (open) openPanel(i); }, onStep: function () { SND.walking(); }
       });
       if (entered) H3.enter();
@@ -913,6 +920,13 @@ html[lang="ar"] #bubble b{letter-spacing:0}
   function force3d() {
     if (mode3d || !hasGL) return; mode3d = true; why3d = ''; document.body.classList.add('mode3d'); io.disconnect(); build(); openPanel(0);
     if (window.CP_HALL3D) start3d(); else { window.addEventListener('cp-hall3d-ready', start3d); setTimeout(function () { if (!H3) leave3d('the 3D code did not load'); }, 12000); }
+  }
+  function showStory(j) {
+    var st = (C.stories || [])[j]; if (!st) return; var box = $('story'), ar = lang === 'ar' && st.ar;
+    box.textContent = ''; box.appendChild(h('b', { class: 'mono', text: t.storyLabel }));
+    box.appendChild(h('p', { lang: ar ? 'ar' : 'en', dir: ar ? 'rtl' : 'ltr', text: ar ? st.ar : st.text }));
+    box.appendChild(h('div', { class: 'row' }, kiosk ? null : h('a', { class: 'b pri', href: st.url, target: '_blank', rel: 'noopener', onclick: function () { track('story_open', { story: j }); }, text: t.watchIg + ' ↗' }), h('button', { class: 'b soft', type: 'button', onclick: function () { box.classList.remove('on'); }, text: t.stepBack })));
+    box.classList.add('on'); sfx('pick'); track('story_view', { story: j });
   }
   function say(i) {
     if (i === 0) return t.hostHi; if (i === N + 1) return t.exitHi;
@@ -929,7 +943,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
   var hinted = false;
   function openPanel(i) {
     if (!mode3d || !bays[i]) return; closePanel(true); openBay = i; here = i; markHere();
-    bays[i].classList.add('is-open'); $('veil').classList.add('on'); $('prompt').classList.remove('on'); $('hint3d').classList.remove('on');
+    bays[i].classList.add('is-open'); $('veil').classList.add('on'); $('prompt').classList.remove('on'); $('hint3d').classList.remove('on'); $('story').classList.remove('on');
     var pc = $('pclose'); pc.classList.toggle('on', i !== 0); pc.textContent = '× ' + t.stepBack;
     if (H3) H3.setPaused(true); if (i > 0) sfx('open');
     var f = bays[i].querySelector('.screen') || bays[i]; try { f.focus({ preventScroll: true }); } catch (e) {}
