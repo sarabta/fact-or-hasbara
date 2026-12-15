@@ -35,6 +35,7 @@ def plain(s):
     return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()
 
 foh = load(ROOT, 'fact-or-hasbara-data.json')
+roadui = load(ROOT, 'road-access', 'road-access-data.json')['ui']
 so = load(ROOT, 'silenced-online', 'silenced-online-data.json')
 road = load(ROOT, 'road-access', 'road-v2.json')
 olti = load(OLTI, 'toolkit-data.json')
@@ -61,6 +62,7 @@ for l in LANGS:
         choices.append({'k': ch['k'], 'label': lab[0], 'effect': lab[1], 'min': ch.get('min', 0), 'end': bool(ch.get('end'))})
     intro = ou['intro']; dist = ou['scenes']['distance']
     out[l] = {
+        'quotes': [roadui[l]['heroMeta'], plain(ou['end']['title']), su['tag'], fu['talkIntro']],
         'foh': {'rounds': rounds, 'fact': fu['fact'], 'hasbara': fu['tapHasbara'], 'correct': fu['correct'], 'notQuite': fu['notQuite'],
                 'thisFact': fu['thisFact'], 'thisHasbara': fu['thisHasbara'], 'next': fu['next']},
         'so': {'compose': su['compose'], 'publish': su['publish'], 'live': su['feed'], 'hint': su['feedHint'], 'simReach': su['simReach'],

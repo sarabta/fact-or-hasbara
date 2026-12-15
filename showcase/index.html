@@ -455,6 +455,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 <script src="data.js"></script>
 <script src="tastes.js"></script>
 <script src="sound.js"></script>
+<script src="logo.js"></script>
 <script defer src="vendor/three.min.js"></script>
 <script defer src="hall3d.js"></script>
 </head>
@@ -896,6 +897,9 @@ html[lang="ar"] #bubble b{letter-spacing:0}
       H3 = window.CP_HALL3D.create({
         canvas: $('gl'), bubble: $('bubble'), rooms: C.rooms, windows: SKY.map(function (k, i) { return windowSvg(i); }),
         text: screenText, banner: function () { return { eyebrow: t.eyebrow }; }, lang: function () { return lang; }, calm: reduce,
+        logo: window.CP_LOGO || '', quotes: function () { return tt.quotes || []; },
+        roll: function (i) { var r = C.rooms[i - 1], rt = t.rooms[r.id]; return { num: t.room + ' 0' + i, title: rt.title, text: rt.wall, meta: rt.kind + ' · ' + rt.time }; },
+        labels: function () { return { welcome: t.welcome, exit: t.exit, eyebrow: t.eyebrow, lede: t.lede }; },
         onNear: near3d, onArrive: function (i, open) { if (open) openPanel(i); }, onStep: function () { SND.walking(); }
       });
       if (entered) H3.enter();
