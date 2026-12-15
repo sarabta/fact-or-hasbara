@@ -4,6 +4,15 @@ Live at https://yplus.ps/showcase/ once this folder is deployed (`.github/workfl
 
 A 3D exhibition hall the visitor walks around in, standing in for the in-person showcase. The visitor moves in first person (drag to look, click or tap the floor to walk, or use the arrow keys). The four screens stand in the room, a Y+ guide stands at each and speaks when the visitor comes close, and other attendees wander the hall.
 
+Besides the four screens, the 3D hall has:
+
+- **Walls hung with Y+ stories**: framed prints of real Y+ Instagram posts, in the words of their own captions. A click opens the story and links to the reel. With a picture in `assets/ig/` (set `img` on the story in `data.js`) the frame shows the photo; without one it shows a designed text card.
+- **A video wall** that plays every story in turn, **a quote** lettered on the wall by the doors, and **a numbers board** with the figures and sources Y+ published.
+- **A guided tour**: the Y+ host from the door walks ahead and stops at each screen and wall. The visitor can leave the tour at any point.
+- **Five hidden plus signs** to find, counted on screen and on the ticket.
+- **A sticker wall** ("After today, I will…"): the visitor puts their plus under one answer. Only their own sticker shows; the choice is counted in analytics.
+- **A small map** of the hall (click it to walk somewhere), confetti and applause when a stamp is earned, and **the ticket as a picture** to save or post from the exit.
+
 Browsers without 3D support, visitors who ask their device for reduced motion, and `?view=2d` get the flat side-scrolling hall instead, with the same content:
 
 - **Entrance**: the visitor takes a ticket and walks in (swipe, scroll, arrow keys, or the buttons on the floor). Doors close and open onto the hall, and the music starts.
@@ -31,7 +40,7 @@ Browsers without 3D support, visitors who ask their device for reduced motion, a
 
 - Each room already saves its completion in the browser under `cp_toolkit_witnessed`. The hall reads that key to stamp the ticket. Tastes the visitor tried are kept under `cp_showcase_visit`. Nothing is sent anywhere.
 - The language chosen here is passed to each room with `?lang=`.
-- Analytics use the same GA4 property as the rooms, with the `showcase_` prefix: `view`, `enter_hall`, `bay_view`, `taste_done`, `full_open`, `full_complete`, `language_selected`, `share`, plus `bar_back`, `bar_next`, `room_complete`, `done_next` from the bar.
+- Analytics use the same GA4 property as the rooms, with the `showcase_` prefix: `view`, `enter_hall`, `bay_view`, `taste_done`, `full_open`, `full_complete`, `language_selected`, `share`, `story_view`, `story_open`, `tour_start`, `tour_stop`, `tour_end`, `plus_found`, `pledge`, `ticket_saved`, plus `bar_back`, `bar_next`, `room_complete`, `done_next` from the bar.
 
 ## URL parameters
 

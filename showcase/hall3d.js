@@ -126,7 +126,7 @@ function create(o) {
   frieze(W, 0, HALL.z0 + 0.01, 0); frieze(W, 0, HALL.z1 - 0.01, Math.PI); frieze(D, HALL.x1 - 0.01, 0, -Math.PI / 2); frieze(D, HALL.x0 + 0.01, 0, Math.PI / 2);
 
   /* windows: morning to night down the hall */
-  const WIN = [[-6.5, HALL.z1, Math.PI, 0], [-0.5, HALL.z0, 0, 1], [-11.5, HALL.z0, 0, 2], [5.0, HALL.z1, Math.PI, 3], [11.0, HALL.z0, 0, 4]];
+  const WIN = [[-6.5, HALL.z1, Math.PI, 0], [-11.5, HALL.z0, 0, 2], [11.0, HALL.z0, 0, 4]];
   WIN.forEach((w) => {
     const svg = (o.windows[w[3]] || '').replace('<svg class="win"', '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="572"');
     const img = new Image(); const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace;
@@ -203,7 +203,7 @@ function create(o) {
     p.t += dt * (speed > 0.05 ? 6.2 : 1.3);
     const a = speed > 0.05 ? Math.sin(p.t) * (p.c.dress ? 0.3 : 0.5) : 0;
     p.legL.rotation.x = a; p.legR.rotation.x = -a;
-    if (!p.wave && !p.talk) { p.armL.rotation.x = -a * 0.75; p.armR.rotation.x = a * 0.75; p.armR.rotation.z = p.armR.userData.rest; }
+    if (!p.wave && !p.talk && !(p.clap > 0)) { p.armL.rotation.x = -a * 0.75; p.armR.rotation.x = a * 0.75; p.armR.rotation.z = p.armR.userData.rest; }
     if (speed <= 0.05) { p.torso.scale.y = 1 + Math.sin(p.t) * 0.01; p.g.rotation.z = Math.sin(p.t * 0.5) * 0.012; } else p.g.rotation.z = 0;
   }
 
@@ -217,7 +217,7 @@ function create(o) {
   function guideAt(i, xz, face) {
     const p = person(Object.assign({ top: TEAL, bottom: 0x0B2A52, sleeve: 'short', guide: true, h: 0.95 + (i % 3) * 0.025 }, GUIDE[i])); p.g.position.set(xz[0], 0, xz[1]); p.g.rotation.y = face; p.home = face; p.wave = 0;
     p.g.traverse((m) => { if (m.isMesh) { m.userData.station = i; clickable.push(m); } });
-    obstacles.push({ x: xz[0], z: xz[1], r: 0.55 }); guides[i] = p; return p;
+    p.ob = { x: xz[0], z: xz[1], r: 0.55 }; obstacles.push(p.ob); p.base = [xz[0], xz[1]]; guides[i] = p; return p;
   }
   /* a roll-up banner, the kind that stands beside every stand at a fair */
   function rollup(x, z, ry, draw) {
@@ -298,7 +298,7 @@ function create(o) {
   plane(1.86, 0.93, flat(0xffffff, { map: rdT.tex }), 0, 0.5, 0.305, 0, rd);
   [0x00AEAC, 0xE2A21A, 0xD1456F, 0x5E9A4A, 0x1E4FB8].forEach((c, j) => { box(0.16, 0.012, 0.24, mat(c), -0.7 + j * 0.24, 1.057, 0.05, rd).castShadow = false; });
   obstacles.push({ x: -8.9, z: 3.5, r: 1.0 }, { x: -9.6, z: 3.1, r: 0.6 }, { x: -8.2, z: 3.9, r: 0.6 });
-  rollup(-10.9, -3.4, Math.PI / 2 + 0.5, (g, w, h) => {
+  rollup(-10.6, -2.2, Math.PI / 2 + 0.5, (g, w, h) => {
     const L = o.labels(), x0 = textDir(g, 44, 44, w);
     g.fillStyle = '#002856'; g.fillRect(0, 0, w, h); drawPlus(g, w - 330, 40, 420, '#00AEAC');
     g.textBaseline = 'top'; g.fillStyle = '#7FE0DE'; font(g, 34, 600, true); g.fillText(rtl() ? L.eyebrow : String(L.eyebrow).toUpperCase(), x0, 500, w - 88);
@@ -307,24 +307,122 @@ function create(o) {
     g.fillStyle = '#FFFFFF'; g.fillRect(0, h - 190, w, 190); drawLogo(g, 44, h - 150, 100);
   });
 
-  /* story posters: real Y+ stories, each one opens its reel */
-  [[-3.3, HALL.z0, 0], [2.3, HALL.z0, 0], [2.5, HALL.z1, Math.PI], [7.4, HALL.z1, Math.PI], [HALL.x0, -4.3, Math.PI / 2], [HALL.x0, 4.0, Math.PI / 2]].forEach((q, j) => {
-    const t = canvasTex(640, 800, (g, w, h) => {
-      const st = o.stories()[j]; if (!st) { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); return; }
-      const ar = rtl() && st.ar, txt = ar ? st.ar : st.text, L = o.labels();
-      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.fillStyle = '#002856'; g.fillRect(0, 0, w, 300);
-      drawPlus(g, w - 300, -40, 380, 'rgba(0,174,172,.28)');
-      g.fillStyle = '#00AEAC'; g.beginPath(); g.arc(110, 150, 62, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(92, 116); g.lineTo(92, 184); g.lineTo(148, 150); g.closePath(); g.fill();
-      g.fillStyle = '#FFFFFF'; g.textBaseline = 'middle'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 34, 600, true); g.fillText(rtl() ? L.story : String(L.story).toUpperCase(), 200, 150, w - 230);
-      g.fillStyle = '#002856'; g.textBaseline = 'top'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start';
-      g.font = '700 46px ' + (ar ? '"IBM Plex Sans Arabic", ' : '') + '"IBM Plex Sans", system-ui, sans-serif'; wrap(g, txt, ar ? w - 50 : 50, 350, w - 100, 62, 5);
-      g.fillStyle = '#00807E'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 30, 700); g.fillText(L.watch + '  ▸', 50, h - 96, w - 240); drawLogo(g, w - 170, h - 120, 76);
-    }); redraw.push(t.paint);
-    const onX = q[2] === Math.PI / 2, off = q[2] === Math.PI ? -1 : 1;
-    const fx = onX ? q[0] + 0.03 : q[0], fz = onX ? q[1] : q[1] + off * 0.03;
-    const fr = box(onX ? 0.05 : 1.36, 1.68, onX ? 1.36 : 0.05, navyM, fx, 2.25, fz); fr.castShadow = false;
-    const pl = plane(1.28, 1.6, flat(0xffffff, { map: t.tex }), onX ? q[0] + 0.06 : q[0], 2.25, onX ? q[1] : q[1] + off * 0.06, q[2]); pl.userData.story = j; clickable.push(pl);
+  /* ---------- the walls: Y+ stories as framed prints, a video wall, a quote, the numbers, a sticker wall ---------- */
+  const pics = [];
+  function loadPics() {
+    (o.stories() || []).forEach((st, j) => { if (!st.img || pics[j] !== undefined) return; pics[j] = null; const im = new Image(); im.onload = () => { pics[j] = im; refresh(); }; im.src = st.img; });
+  }
+  function cover(g, im, x, y, w, h) { const k = Math.max(w / im.naturalWidth, h / im.naturalHeight), sw = w / k, sh = h / k; g.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) * 0.42, sw, sh, x, y, w, h); }
+  function playBadge(g, x, y, r) { g.fillStyle = '#00AEAC'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(x - r * 0.3, y - r * 0.55); g.lineTo(x - r * 0.3, y + r * 0.55); g.lineTo(x + r * 0.62, y); g.closePath(); g.fill(); }
+  function storyFont(g, px, ar) { g.font = '700 ' + px + 'px ' + (ar ? '"IBM Plex Sans Arabic", ' : '') + '"IBM Plex Sans", system-ui, sans-serif'; }
+  function drawStory(g, w, h, j) {
+    const st = o.stories()[j]; g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); if (!st) return;
+    const ar = rtl() && st.ar, txt = ar ? st.ar : st.text, L = o.labels(), im = pics[j];
+    if (im) {                                   /* the photo, with the caption over its foot */
+      cover(g, im, 0, 0, w, h);
+      const gr = g.createLinearGradient(0, h * 0.42, 0, h); gr.addColorStop(0, 'rgba(0,20,45,0)'); gr.addColorStop(0.55, 'rgba(0,20,45,.72)'); gr.addColorStop(1, 'rgba(0,20,45,.92)'); g.fillStyle = gr; g.fillRect(0, h * 0.42, w, h * 0.58);
+      playBadge(g, 74, 74, 40);
+      g.fillStyle = '#FFFFFF'; g.textBaseline = 'alphabetic'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start'; storyFont(g, 44, ar);
+      const words = String(txt).split(' '); let lines = 1, line = ''; words.forEach((wd) => { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > w - 80 && line) { lines++; line = wd; } else line = t; }); lines = Math.min(lines, 4);
+      wrap(g, txt, ar ? w - 40 : 40, h - 96 - (lines - 1) * 56, w - 80, 56, 4);
+      g.fillStyle = '#7FE0DE'; g.direction = 'ltr'; g.textAlign = 'left'; g.font = '600 24px "IBM Plex Mono", monospace'; g.fillText('@yplusmedia', 40, h - 36);
+      return;
+    }
+    g.fillStyle = '#002856'; g.fillRect(0, 0, w, 300); drawPlus(g, w - 300, -40, 380, 'rgba(0,174,172,.28)'); playBadge(g, 110, 150, 62);
+    g.fillStyle = '#FFFFFF'; g.textBaseline = 'middle'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 34, 600, true); g.fillText(rtl() ? L.story : String(L.story).toUpperCase(), 200, 150, w - 230);
+    g.fillStyle = '#002856'; g.textBaseline = 'top'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start'; storyFont(g, 54, ar); wrap(g, txt, ar ? w - 50 : 50, 350, w - 100, 70, 5);
+    g.fillStyle = '#00807E'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 30, 700); g.fillText(L.watch + '  ▸', 50, h - 96, w - 240); drawLogo(g, w - 170, h - 120, 76);
+  }
+  /* a soft pool of light on the wall behind each piece, as the ceiling spots would leave */
+  const poolTex = canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 46, 4, 64, 64, 64); r.addColorStop(0, 'rgba(255,250,235,.95)'); r.addColorStop(0.55, 'rgba(255,250,235,.35)'); r.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }).tex;
+  function onWall(q, d) { const onX = q[2] === Math.PI / 2, off = q[2] === Math.PI ? -1 : 1; return onX ? [q[0] + d, q[1]] : [q[0], q[1] + off * d]; }
+  function pool(q, w, h, y) { const p = onWall(q, 0.012); plane(w, h, flat(0xffffff, { map: poolTex, transparent: true, depthWrite: false, opacity: 0.9 }), p[0], y, p[1], q[2]); }
+  const FRAMES = [[-4.0, HALL.z0, 0], [-2.6, HALL.z0, 0], [1.5, HALL.z0, 0], [2.9, HALL.z0, 0], [-3.7, HALL.z1, Math.PI], [2.2, HALL.z1, Math.PI], [7.8, HALL.z1, Math.PI]];
+  FRAMES.forEach((q, j) => {
+    const t = canvasTex(640, 800, (g, w, h) => drawStory(g, w, h, j)); redraw.push(t.paint);
+    const onX = q[2] === Math.PI / 2, a = onWall(q, 0.03), b = onWall(q, 0.062);
+    pool(q, 2.5, 3.0, 2.5);
+    const fr = box(onX ? 0.05 : 1.36, 1.68, onX ? 1.36 : 0.05, navyM, a[0], 2.25, a[1]); fr.castShadow = false;
+    const pl = plane(1.28, 1.6, flat(0xffffff, { map: t.tex }), b[0], 2.25, b[1], q[2]); pl.userData.story = j; clickable.push(pl);
   });
+
+  /* the video wall: every story in turn */
+  const LED = { x: 5.0, z: HALL.z1, i: 0, t: 0, fade: 1, cur: 0 };
+  function drawSlide(g, w, h, j) {
+    const st = o.stories()[j], L = o.labels(), im = pics[j]; g.fillStyle = '#001B3D'; g.fillRect(0, 0, w, h); if (!st) return;
+    const ar = rtl() && st.ar, txt = ar ? st.ar : st.text, pw = Math.round(h * 0.8);
+    if (im) { g.save(); g.globalAlpha = 0.32; try { g.filter = 'blur(26px)'; } catch (e) {} cover(g, im, -40, -40, w + 80, h + 80); g.restore(); g.fillStyle = 'rgba(0,20,45,.5)'; g.fillRect(0, 0, w, h); cover(g, im, 0, 0, pw, h); }
+    else { g.fillStyle = '#002856'; g.fillRect(0, 0, pw, h); drawPlus(g, pw / 2 - 190, h / 2 - 190, 380, '#00AEAC'); }
+    playBadge(g, 70, 70, 36);
+    const x0 = pw + 56, tw = w - x0 - 56;
+    g.fillStyle = '#7FE0DE'; g.textBaseline = 'top'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 30, 600, true); g.fillText(rtl() ? L.nowShowing : String(L.nowShowing).toUpperCase(), x0, 56, tw);
+    g.fillStyle = '#FFFFFF'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start'; storyFont(g, 58, ar); const n = wrap(g, txt, ar ? w - 56 : x0, 130, tw, 72, 5);
+    if (st.more && !ar && n < 5) { g.fillStyle = '#C9D6EA'; g.font = '500 32px "IBM Plex Sans", system-ui, sans-serif'; wrap(g, st.more, x0, 150 + n * 72, tw, 44, Math.max(1, Math.min(4, 6 - n))); }
+    const N = o.stories().length; for (let k = 0; k < N; k++) { g.fillStyle = k === j ? '#00AEAC' : 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(x0 + 12 + k * 30, h - 56, k === j ? 9 : 7, 0, 7); g.fill(); }
+    g.fillStyle = '#FFFFFF'; g.direction = 'ltr'; g.textAlign = 'right'; g.font = '600 26px "IBM Plex Mono", monospace'; g.textBaseline = 'middle'; g.fillText('@yplusmedia', w - 56, h - 56);
+  }
+  const ledG = new THREE.Group(); ledG.position.set(LED.x, 0, LED.z - 0.02); ledG.rotation.y = Math.PI; scene.add(ledG);
+  box(3.9, 2.06, 0.1, darkM, 0, 2.36, 0.05, ledG).castShadow = false;
+  const ledA = canvasTex(1280, 640, (g, w, h) => drawSlide(g, w, h, LED.cur)), ledB = canvasTex(1280, 640, (g, w, h) => drawSlide(g, w, h, LED.i));
+  const ledMA = flat(0xffffff, { map: ledA.tex }), ledMB = flat(0xffffff, { map: ledB.tex, transparent: true, opacity: 0 });
+  const ledP = plane(3.76, 1.88, ledMA, 0, 2.36, 0.102, 0, ledG); plane(3.76, 1.88, ledMB, 0, 2.36, 0.104, 0, ledG); ledP.userData.led = 1; clickable.push(ledP);
+  const ledBar = plane(3.76, 0.035, flat(TEAL), 0, 1.44, 0.106, 0, ledG);
+  const ledGlow = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.6), flat(0x9FD8E8, { transparent: true, opacity: 0.16, depthWrite: false })); ledGlow.rotation.x = -Math.PI / 2; ledGlow.position.set(LED.x, 0.011, LED.z - 1.9); scene.add(ledGlow);
+  redraw.push(() => { ledA.paint(); ledB.paint(); });
+  function stepLed(dt) {
+    const N = (o.stories() || []).length; if (N < 2) return; LED.t += dt;
+    if (LED.fade < 1) { LED.fade = Math.min(1, LED.fade + dt / 0.7); ledMB.opacity = LED.fade; if (LED.fade >= 1) { LED.cur = LED.i; ledA.paint(); ledMB.opacity = 0; } }
+    else if (LED.t > 7) { LED.t = 0; LED.i = (LED.cur + 1) % N; ledB.paint(); LED.fade = 0; }
+    const k = Math.min(1, LED.t / 7); ledBar.scale.x = Math.max(0.001, k); ledBar.position.x = -1.88 * (1 - k);
+    ledGlow.material.opacity = 0.13 + Math.sin(LED.t * 1.7) * 0.03;
+  }
+
+  /* a line from one of the stories, lettered straight onto the wall by the doors */
+  const quoteT = canvasTex(1536, 768, (g, w, h) => {
+    const Q = o.quote(); if (!Q) return; const ar = rtl() && Q.ar, txt = ar ? Q.ar : Q.text;
+    g.fillStyle = '#00AEAC'; g.font = '700 300px Georgia, serif'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText('“', 40, -10);
+    g.fillStyle = '#002856'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start'; storyFont(g, 104, ar); const n = wrap(g, txt, ar ? w - 60 : 60, 210, w - 120, 124, 4);
+    g.fillStyle = '#00807E'; g.direction = rtl() ? 'rtl' : 'ltr'; font(g, 40, 600); g.textAlign = 'start'; g.fillText(o.labels().quoteBy + '  ▸', rtl() ? w - 60 : 60, 240 + n * 124, w - 120);
+  }); redraw.push(quoteT.paint);
+  const quoteP = plane(5.0, 2.5, flat(0xffffff, { map: quoteT.tex, transparent: true }), HALL.x0 + 0.03, 2.5, -4.5, Math.PI / 2); quoteP.userData.story = (o.quote() || {}).story || 0; clickable.push(quoteP);
+  pool([HALL.x0, -4.5, Math.PI / 2], 6.4, 4.2, 2.6);
+
+  /* the numbers, with their sources, as Y+ published them */
+  const numT = canvasTex(1280, 900, (g, w, h) => {
+    const NUM = o.numbers() || [], L = o.labels(), R = rtl(), x0 = R ? w - 70 : 70;
+    g.fillStyle = '#002856'; g.fillRect(0, 0, w, h); drawPlus(g, R ? -120 : w - 420, -90, 520, 'rgba(0,174,172,.22)');
+    g.direction = R ? 'rtl' : 'ltr'; g.textAlign = 'start'; g.textBaseline = 'top';
+    g.fillStyle = '#7FE0DE'; font(g, 36, 600, true); g.fillText(R ? L.numbersTitle : String(L.numbersTitle).toUpperCase(), x0, 64, w - 140);
+    let y = 150; NUM.slice(0, 2).forEach((nu) => {
+      g.fillStyle = '#00AEAC'; g.font = '700 150px "IBM Plex Sans", system-ui, sans-serif'; g.fillText(nu.n, x0, y, w - 140);
+      g.fillStyle = '#FFFFFF'; font(g, 42, 600); const n = wrap(g, nu.text, x0, y + 168, w - 140, 54, 2);
+      g.fillStyle = '#9FB4D2'; font(g, 26, 500); wrap(g, nu.src, x0, y + 180 + n * 54, w - 140, 34, 1); y += 372;
+    });
+  }); redraw.push(numT.paint);
+  box(2.5, 1.76, 0.05, navyM, -0.5, 2.25, HALL.z0 + 0.03).castShadow = false;
+  const numP = plane(2.5, 1.76, flat(0xffffff, { map: numT.tex }), -0.5, 2.25, HALL.z0 + 0.062, 0); numP.userData.story = (o.numbers() || [{}])[0].story || 0; clickable.push(numP);
+  pool([-0.5, HALL.z0, 0], 3.8, 3.2, 2.5);
+
+  /* the sticker wall: visitors put their plus under what they will do next */
+  const PLEDGE = { x: 8.45, z: HALL.z0, spot: { x: 8.45, z: -4.7, yaw: 0 } };
+  const pledgeT = canvasTex(1150, 800, (g, w, h) => {
+    const P = o.pledge(), R = rtl(), n = P.opts.length, cw = (w - 80) / n;
+    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.fillStyle = '#00AEAC'; g.fillRect(0, 0, w, 14);
+    g.direction = R ? 'rtl' : 'ltr'; g.textAlign = 'start'; g.textBaseline = 'top'; g.fillStyle = '#002856'; font(g, 66, 700); g.fillText(P.title, R ? w - 50 : 50, 50, w - 100);
+    g.fillStyle = '#5A6577'; font(g, 30, 500); g.fillText(P.sub, R ? w - 50 : 50, 136, w - 100);
+    P.opts.forEach((op, k) => {
+      const col = R ? n - 1 - k : k, x = 40 + col * cw;
+      g.fillStyle = k % 2 ? '#F6F4EF' : '#F0EEE8'; g.fillRect(x + 6, 200, cw - 12, h - 240);
+      g.strokeStyle = '#CFC9BC'; g.lineWidth = 3; g.setLineDash([8, 8]);
+      [[0.3, 290], [0.68, 372], [0.4, 462]].forEach((d, m) => { if (!(P.mine === k && m === 1)) { g.beginPath(); g.arc(x + cw * d[0], d[1], 34, 0, 7); g.stroke(); } }); g.setLineDash([]);
+      if (P.mine === k) { g.save(); g.translate(x + cw * 0.68, 372); g.rotate(-0.16); drawPlus(g, -52, -52, 104, '#00AEAC'); g.restore(); }
+      g.fillStyle = '#002856'; g.textAlign = 'center'; g.direction = R ? 'rtl' : 'ltr'; font(g, 34, 700); g.textBaseline = 'top'; wrap(g, op, x + cw / 2, 548, cw - 26, 42, 5);
+    });
+  }); redraw.push(pledgeT.paint);
+  box(2.4, 1.72, 0.06, mat(0xC9CED6, { metalness: 0.4, roughness: 0.5 }), PLEDGE.x, 2.05, HALL.z0 + 0.035).castShadow = false;
+  const pledgeP = plane(2.3, 1.6, flat(0xffffff, { map: pledgeT.tex }), PLEDGE.x, 2.05, HALL.z0 + 0.07, 0); pledgeP.userData.poi = 'pledge'; clickable.push(pledgeP);
+  pool([PLEDGE.x, HALL.z0, 0], 3.6, 3.2, 2.4);
+  const pledgeRug = new THREE.Mesh(new THREE.CircleGeometry(1.0, 32), flat(TEAL, { transparent: true, opacity: 0.16, depthWrite: false })); pledgeRug.rotation.x = -Math.PI / 2; pledgeRug.position.set(PLEDGE.spot.x, 0.013, PLEDGE.spot.z); pledgeRug.userData.poi = 'pledge'; scene.add(pledgeRug); clickable.push(pledgeRug);
 
   /* standing tables where people talk, and plants */
   const TABLES = [[3.0, 3.9], [0.4, -4.2]];
@@ -335,7 +433,7 @@ function create(o) {
     [[0.12, 0.1], [-0.15, -0.05]].forEach((c) => { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.028, 0.09, 10), mat(0xF7F3EA)); cup.position.set(p[0] + c[0], 1.145, p[1] + c[1]); scene.add(cup); });
     obstacles.push({ x: p[0], z: p[1], r: 0.6 });
   });
-  [[-13.2, -6.7], [-13.2, 6.7], [13.2, 6.7], [8.4, -6.8], [-3.6, 6.8]].forEach((p) => {
+  [[-13.2, -6.7], [-13.2, 6.7], [13.2, 6.7], [13.2, -6.7]].forEach((p) => {
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.5, 16), mat(0xC8734A)); pot.position.set(p[0], 0.25, p[1]); pot.castShadow = true; scene.add(pot);
     const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.1, 8), mat(0x5B4A36)); tr.position.set(p[0], 1.05, p[1]); scene.add(tr);
     [[0, 1.85, 0, 0.5], [0.25, 1.6, 0.1, 0.33], [-0.22, 1.65, -0.12, 0.3]].forEach((b) => { const l = new THREE.Mesh(new THREE.SphereGeometry(b[3], 14, 10), mat(0x7FA677)); l.position.set(p[0] + b[0], b[1], p[1] + b[2]); l.castShadow = true; scene.add(l); });
@@ -379,6 +477,46 @@ function create(o) {
     let df = (p.face || 0) - p.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); p.g.rotation.y += df * Math.min(1, dt * 5);
   }
 
+  /* ---------- five plus signs hidden round the hall, for visitors who look closely ---------- */
+  const plusShape = new THREE.Shape();
+  [[59.8, 14], [81.8, 14], [70.8, 40.5], [97.5, 40.5], [86.5, 59.5], [59.9, 59.5], [44.6, 86], [22.6, 86], [37.9, 59.5], [2.5, 59.5], [13.5, 40.5], [48.9, 40.5]].forEach((p, i) => { const x = (p[0] - 50) / 100, y = (50 - p[1]) / 100; if (i) plusShape.lineTo(x, y); else plusShape.moveTo(x, y); });
+  const plusGeo = new THREE.ExtrudeGeometry(plusShape, { depth: 0.2, bevelEnabled: false }); plusGeo.translate(0, 0, -0.1);
+  const HIDDEN = [[-8.75, 1.34, 3.6], [-12.9, 0.95, -5.6], [3.0, 1.42, 3.9], [13.25, 1.5, -5.9], [-0.5, 3.72, 5.4]].map((p, id) => {
+    const m = new THREE.Mesh(plusGeo, new THREE.MeshStandardMaterial({ color: TEAL, emissive: TEAL, emissiveIntensity: 0.55, roughness: 0.4 })); m.position.set(p[0], p[1], p[2]); m.scale.setScalar(0.27); m.userData.plus = id; scene.add(m); clickable.push(m);
+    const halo = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.2, 28), flat(TEAL, { transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide })); halo.position.copy(m.position); scene.add(halo);
+    return { m, halo, id, y: p[1], gone: false, fly: 0 };
+  });
+  function syncPlus() { const f = o.found ? o.found() : []; HIDDEN.forEach((hd) => { const g = f.indexOf(hd.id) > -1; if (g !== hd.gone && !hd.fly) { hd.gone = g; hd.m.visible = hd.halo.visible = !g; if (!g) { hd.m.scale.setScalar(0.27); hd.m.position.y = hd.y; } } }); }
+  function takePlus(hd) { if (hd.gone || hd.fly) return; hd.fly = 0.001; hd.halo.visible = false; burst(hd.m.position.x, hd.m.position.y, hd.m.position.z, 40); if (o.onPlus) o.onPlus(hd.id); }
+
+  /* confetti, and people clapping, when something is earned */
+  const CN = 220, cPos = new Float32Array(CN * 3), cCol = new Float32Array(CN * 3), cVel = new Float32Array(CN * 3), cLife = new Float32Array(CN); let cNext = 0, cLive = 0;
+  const cGeo = new THREE.BufferGeometry(); cGeo.setAttribute('position', new THREE.BufferAttribute(cPos, 3)); cGeo.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
+  for (let i = 0; i < CN; i++) cPos[i * 3 + 1] = -50;
+  const confetti = new THREE.Points(cGeo, new THREE.PointsMaterial({ size: 0.085, vertexColors: true, sizeAttenuation: true })); confetti.frustumCulled = false; scene.add(confetti);
+  const CCOL = [0x00AEAC, 0x002856, 0xE2A21A, 0xD1456F, 0x5E9A4A, 0x1E4FB8, 0xFFFFFF].map((c) => new THREE.Color(c));
+  function burst(x, y, z, n) {
+    if (o.calm) return;
+    for (let k = 0; k < n; k++) { const i = cNext; cNext = (cNext + 1) % CN; const a = Math.random() * 6.283, sp = 0.6 + Math.random() * 2.2, c = CCOL[(Math.random() * CCOL.length) | 0];
+      cPos[i * 3] = x; cPos[i * 3 + 1] = y; cPos[i * 3 + 2] = z; cVel[i * 3] = Math.cos(a) * sp; cVel[i * 3 + 1] = 1.2 + Math.random() * 3.2; cVel[i * 3 + 2] = Math.sin(a) * sp; cLife[i] = 1.6 + Math.random() * 1.4; cCol[i * 3] = c.r; cCol[i * 3 + 1] = c.g; cCol[i * 3 + 2] = c.b; }
+    cLive = 3.2; cGeo.attributes.color.needsUpdate = true;
+  }
+  function stepConfetti(dt) {
+    if (cLive <= 0) return; cLive -= dt;
+    for (let i = 0; i < CN; i++) { if (cLife[i] <= 0) continue; cLife[i] -= dt; cVel[i * 3 + 1] -= 5.2 * dt; cVel[i * 3] *= 0.985; cVel[i * 3 + 2] *= 0.985; cPos[i * 3] += cVel[i * 3] * dt; cPos[i * 3 + 1] += cVel[i * 3 + 1] * dt; cPos[i * 3 + 2] += cVel[i * 3 + 2] * dt; if (cLife[i] <= 0 || cPos[i * 3 + 1] < 0.02) { cLife[i] = 0; cPos[i * 3 + 1] = -50; } }
+    cGeo.attributes.position.needsUpdate = true;
+  }
+  function celebrate() {
+    const fx = me.x - Math.sin(me.yaw) * 2.4, fz = me.z - Math.cos(me.yaw) * 2.4; burst(fx, 2.7, fz, 110);
+    guides.concat(TALK, NPC).forEach((p) => { if (Math.hypot(p.g.position.x - me.x, p.g.position.z - me.z) < 9 && !p.to) p.clap = 2.6 + Math.random() * 0.6; });
+  }
+  function clapPose(p, dt, T) {
+    if (!(p.clap > 0)) return false; p.clap -= dt; const k = 0.3 + Math.abs(Math.sin(T * 13 + p.t)) * 0.24;
+    p.armL.rotation.x = p.armR.rotation.x = -1.2; p.armL.rotation.z = k; p.armR.rotation.z = -k;
+    if (p.clap <= 0) { p.armL.rotation.z = p.armL.userData.rest; p.armR.rotation.z = p.armR.userData.rest; p.armL.rotation.x = p.armR.rotation.x = 0; }
+    return true;
+  }
+
   /* where a click on the floor will take you */
   const mark = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.3, 32), flat(TEAL, { transparent: true, opacity: 0.9, depthWrite: false })); mark.rotation.x = -Math.PI / 2; mark.position.y = 0.02; mark.visible = false; scene.add(mark);
 
@@ -389,7 +527,13 @@ function create(o) {
     p.x = Math.max(HALL.x0 + 0.7, Math.min(HALL.x1 - 0.7, p.x)); p.z = Math.max(HALL.z0 + 0.7, Math.min(HALL.z1 - 0.7, p.z));
     for (let i = 0; i < obstacles.length; i++) { const c = obstacles[i], dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < c.r) { const k = c.r / (d || 0.001); p.x = c.x + dx * k; p.z = c.z + dz * k; } }
   }
-  function goTo(i, open) { const s = ST[i]; if (!s) return; active = true; me.target = { x: s.spot[0], z: s.spot[1] }; me.going = { i, open: !!open }; me.turnTo = null; mark.visible = false; }
+  function goTo(i, open) { const s = ST[i]; if (!s) return; active = true; me.target = { x: s.spot[0], z: s.spot[1] }; me.going = { i, open: !!open }; me.turnTo = null; me.stuck = 0; mark.visible = false; }
+  function goYaw() { const g = me.going; return g.yaw != null ? g.yaw : g.i >= 0 ? ST[g.i].yaw : me.yaw; }
+  function walkTo(p, cb) { const q = { x: p.x, z: p.z }; resolve(q); active = true; me.target = q; me.going = { i: -1, yaw: p.yaw, cb }; me.turnTo = null; me.stuck = 0; mark.visible = false; }
+  /* the tour: the host from the door walks ahead and waits beside each stop */
+  let speak = null; const host = () => guides[0];
+  function lead(p) { const h = host(), f = [-Math.sin(p.yaw), -Math.cos(p.yaw)], r = [Math.cos(p.yaw), -Math.sin(p.yaw)], q = { x: p.x + f[0] * 2.0 - r[0] * 1.6, z: p.z + f[1] * 2.0 - r[1] * 1.6 }; h.ob.r = 0; resolve(q); h.to = [q.x, q.z]; }
+  function leadHome() { const h = host(); h.ob.r = 0; h.to = h.base.slice(); h.goHome = true; }
 
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let drag = null;
@@ -403,6 +547,9 @@ function create(o) {
     if (!drag) return; const d = drag; drag = null; if (d.moved || performance.now() - d.t > 600 || paused) return;
     const r = o.canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(clickable, false)[0];
+    if (hit && hit.object.userData.plus != null) { const hd = HIDDEN[hit.object.userData.plus]; if (hit.distance < 9) takePlus(hd); return; }
+    if (hit && hit.object.userData.led) { if (o.onStory) o.onStory(LED.fade < 1 ? LED.i : LED.cur); return; }
+    if (hit && hit.object.userData.poi) { const poi = hit.object.userData.poi; walkTo(PLEDGE.spot, () => { if (o.onPoi) o.onPoi(poi); }); return; }
     if (hit && hit.object.userData.story != null) { if (o.onStory) o.onStory(hit.object.userData.story); return; }
     if (hit) return goTo(hit.object.userData.station, !!ST[hit.object.userData.station].screen || !!ST[hit.object.userData.station].desk);
     const f = ray.intersectObject(floor, false)[0];
@@ -433,17 +580,17 @@ function create(o) {
         p.x += (-Math.sin(me.yaw) * f + Math.cos(me.yaw) * s) * sp; p.z += (-Math.cos(me.yaw) * f - Math.sin(me.yaw) * s) * sp;
       } else if (me.target) {
         const dx = me.target.x - me.x, dz = me.target.z - me.z, d = Math.hypot(dx, dz);
-        if (d < 0.08) { me.target = null; mark.visible = false; if (me.going) me.turnTo = ST[me.going.i].yaw; }
+        if (d < 0.08) { me.target = null; mark.visible = false; if (me.going) me.turnTo = goYaw(); }
         else {
           const sp = Math.min(d, (d > 1.2 ? 4.6 : 2.2 + d * 2) * dt); p.x += dx / d * sp; p.z += dz / d * sp;
           if (!drag) { let dy = Math.atan2(-dx, -dz) - me.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (d > 1) me.yaw += dy * Math.min(1, dt * 3.2); }
         }
       }
       resolve(p); moving = Math.hypot(p.x - me.x, p.z - me.z); me.x = p.x; me.z = p.z;
-      if (me.target && moving < 0.0005 && !me.going) { me.target = null; mark.visible = false; }      /* blocked by something */
+      if (me.target && moving < 0.0005) { if (!me.going) { me.target = null; mark.visible = false; } else if ((me.stuck = (me.stuck || 0) + dt) > 0.7) { me.target = null; me.turnTo = goYaw(); } } else me.stuck = 0;      /* blocked by something */
       if (me.turnTo != null) {
         let dy = me.turnTo - me.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); me.yaw += dy * Math.min(1, dt * 5); me.pitch += (0.02 - me.pitch) * Math.min(1, dt * 5);
-        if (Math.abs(dy) < 0.03) { me.turnTo = null; const g = me.going; me.going = null; if (g) o.onArrive(g.i, g.open); }
+        if (Math.abs(dy) < 0.03) { me.turnTo = null; const g = me.going; me.going = null; if (g) { if (g.cb) g.cb(); else if (g.i >= 0) o.onArrive(g.i, g.open); } }
       }
       if (moving > 0.001) { me.bob += moving * 2.6; me.dist += moving; if (me.dist > 0.78) { me.dist = 0; o.onStep(); } }
     }
@@ -455,34 +602,52 @@ function create(o) {
     if (n !== near) { near = n; if (n >= 0 && guides[n]) guides[n].wave = 2.2; o.onNear(n); }
 
     guides.forEach((g) => {
+      if (g.to) {                                  /* the host, leading the tour */
+        const dx = g.to[0] - g.g.position.x, dz = g.to[1] - g.g.position.z, d = Math.hypot(dx, dz);
+        if (d < 0.1) { g.to = null; g.ob.x = g.g.position.x; g.ob.z = g.g.position.z; g.ob.r = 0.45; if (g.goHome) { g.goHome = false; g.ob.r = 0.55; } else g.wave = 1.6; }
+        else { const sp = Math.min(d, 3.4 * dt); g.g.position.x += dx / d * sp; g.g.position.z += dz / d * sp; let df = Math.atan2(dx, dz) - g.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); g.g.rotation.y += df * Math.min(1, dt * 8); walkPose(g, 3, dt); return; }
+      }
       const d = Math.hypot(g.g.position.x - me.x, g.g.position.z - me.z);
       const want = d < 5.5 && active ? Math.atan2(me.x - g.g.position.x, me.z - g.g.position.z) : g.home;
       let df = want - g.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); g.g.rotation.y += df * Math.min(1, dt * 3);
-      walkPose(g, 0, dt);
+      walkPose(g, 0, dt); if (clapPose(g, dt, T)) return;
       if (g.wave > 0) { g.wave -= dt; g.armR.rotation.z = 2.55 + Math.sin(T * 10) * 0.28; g.armR.rotation.x = 0; } else if (g.wave !== 0) { g.wave = 0; g.armR.rotation.z = g.armR.userData.rest; }
     });
-    NPC.forEach((p) => stepNpc(p, dt));
-    TALK.forEach((p) => { walkPose(p, 0, dt); const k = Math.max(0, Math.sin(T * 0.7 + p.ph)); p.armR.rotation.x = -k * (0.7 + Math.sin(T * 5 + p.ph) * 0.18); p.armL.rotation.x = -Math.max(0, Math.sin(T * 0.5 + p.ph + 2)) * 0.35; });
+    NPC.forEach((p) => { stepNpc(p, dt); clapPose(p, dt, T); });
+    TALK.forEach((p) => { walkPose(p, 0, dt); if (clapPose(p, dt, T)) return; const k = Math.max(0, Math.sin(T * 0.7 + p.ph)); p.armR.rotation.x = -k * (0.7 + Math.sin(T * 5 + p.ph) * 0.18); p.armL.rotation.x = -Math.max(0, Math.sin(T * 0.5 + p.ph + 2)) * 0.35; });
+    stepLed(dt); stepConfetti(dt);
+    HIDDEN.forEach((hd) => {
+      if (hd.gone) return;
+      if (hd.fly) { hd.fly += dt; const k = hd.fly / 0.7; hd.m.position.y = hd.y + k * 0.9; hd.m.rotation.y += dt * 16; hd.m.scale.setScalar(0.27 * Math.max(0.01, 1 - k * k)); if (k >= 1) { hd.fly = 0; hd.gone = true; hd.m.visible = false; } return; }
+      hd.m.rotation.y = o.calm ? 0.5 : T * 1.3 + hd.id; hd.m.position.y = hd.y + (o.calm ? 0 : Math.sin(T * 1.8 + hd.id * 2) * 0.05);
+      hd.halo.position.y = hd.m.position.y; hd.halo.quaternion.copy(camera.quaternion); const hs = 1 + ((T * 0.6 + hd.id * 0.37) % 1) * 0.9; hd.halo.scale.setScalar(hs); hd.halo.material.opacity = 0.5 * (1 - (hs - 1) / 0.9);
+      if (active && hd.y < 2.4 && Math.hypot(hd.m.position.x - me.x, hd.m.position.z - me.z) < 1.5) takePlus(hd);
+    });
     ST.forEach((s, i) => { if (s.ring) { const k = 1 + Math.sin(T * 2 + i) * 0.035; s.ring.scale.set(k, k, 1); s.ring.material.opacity = i === near ? 1 : 0.55; s.cone.material.opacity = i === near ? 0.12 : 0.05; } });
     if (mark.visible) { const k = 1 + Math.sin(T * 7) * 0.12; mark.scale.set(k, k, 1); }
 
     /* the guide's speech bubble follows the guide on screen */
     if (o.bubble) {
-      const g = near >= 0 && !paused ? guides[near] : null; let show = false;
+      const g = paused ? null : speak != null ? guides[speak] : near >= 0 ? guides[near] : null; let show = false;
       if (g) { v3.set(g.g.position.x, 1.98, g.g.position.z).project(camera); if (v3.z < 1 && v3.z > -1) { const r = o.canvas.getBoundingClientRect(); const bx = r.left + (v3.x * 0.5 + 0.5) * r.width, by = r.top + (-v3.y * 0.5 + 0.5) * r.height; if (bx > -50 && bx < r.width + 50) { o.bubble.style.transform = 'translate(' + Math.round(Math.max(150, Math.min(r.width - 150, bx))) + 'px,' + Math.round(Math.max(r.top + 150, by)) + 'px)'; show = true; } } }
       if (o.bubble.hidden === show) o.bubble.hidden = !show;
     }
     renderer.render(scene, camera);
   }
   frame();
-  const refresh = () => { redraw.forEach((f) => f()); };
+  const refresh = () => { redraw.forEach((f) => f()); syncPlus(); };
+  loadPics(); syncPlus();
   logo.onload = () => { logoOk = true; refresh(); }; if (o.logo) logo.src = o.logo;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { refresh(); setTimeout(refresh, 1200); });
 
   return {
-    goTo, refresh, resize,
+    goTo, refresh, resize, walkTo, lead, leadHome, celebrate,
+    speak(i) { speak = i; },
+    pose() { return { x: me.x, z: me.z, yaw: me.yaw }; },
+    teleport(x, z, yaw, pitch) { me.x = x; me.z = z; me.yaw = yaw; me.pitch = pitch || 0; me.target = null; me.going = null; me.turnTo = null; },
+    spots: { pledge: PLEDGE.spot, led: { x: LED.x, z: 3.3, yaw: Math.PI }, photos: { x: -3.3, z: -4.3, yaw: 0 }, numbers: { x: -0.5, z: -3.9, yaw: 0 }, quote: { x: -9.6, z: -4.5, yaw: Math.PI / 2 } },
     enter() { active = true; },
-    reset() { active = false; paused = false; me.x = ST[0].spot[0]; me.z = ST[0].spot[1]; me.yaw = ST[0].yaw; me.pitch = -0.02; me.target = null; me.going = null; me.turnTo = null; near = -2; },
+    reset() { speak = null; const h0 = host(); h0.to = null; h0.goHome = false; h0.g.position.set(h0.base[0], 0, h0.base[1]); h0.ob.x = h0.base[0]; h0.ob.z = h0.base[1]; h0.ob.r = 0.55; active = false; paused = false; me.x = ST[0].spot[0]; me.z = ST[0].spot[1]; me.yaw = ST[0].yaw; me.pitch = -0.02; me.target = null; me.going = null; me.turnTo = null; near = -2; },
     setPaused(v) { paused = !!v; for (const k in keys) keys[k] = false; drag = null; },
     setRunning(v) { running = !!v; if (running) clock.getDelta(); },
     near() { return near; },
@@ -490,6 +655,6 @@ function create(o) {
   };
 }
 
-window.CP_HALL3D = { create, supported };
+window.CP_HALL3D = { create, supported, layout: { HALL, ST } };
 window.dispatchEvent(new Event('cp-hall3d-ready'));
 })();
