@@ -745,7 +745,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
         h('h1', { lang: 'en', dir: 'ltr', style: t.dir === 'rtl' ? 'text-align:right' : null }, h('span', { text: 'Communicating' }), h('span', { class: 'l2', text: 'Palestine' })),
         h('p', { class: 'lede', text: t.lede }),
         (function () { var u = h('ul', { class: 'facts' }); t.facts.forEach(function (f) { u.appendChild(h('li', { text: f })); }); return u; })(),
-        h('div', { class: 'act' }, h('button', { class: 'b pri', type: 'button', onclick: function () { enterHall(); } }, t.enter, ' ', arrow()),
+        h('div', { class: 'act', style: 'display:flex;gap:10px;flex-wrap:wrap' }, h('button', { class: 'b pri', type: 'button', onclick: function () { enterHall(); } }, t.enter, ' ', arrow()),
           mode3d ? h('button', { class: 'b soft', type: 'button', onclick: function () { enterHall(true); }, text: t.tourTake }) : null),
         h('p', { class: 'how', text: mode3d ? t.how3d : t.how }),
         kiosk ? null : (mode3d ? h('a', { class: 'alt', href: '?view=2d&lang=' + lang, text: t.simple })
