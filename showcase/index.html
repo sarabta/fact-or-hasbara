@@ -707,7 +707,8 @@ html[lang="ar"] #bubble b{letter-spacing:0}
         (function () { var u = h('ul', { class: 'facts' }); t.facts.forEach(function (f) { u.appendChild(h('li', { text: f })); }); return u; })(),
         h('button', { class: 'b pri', type: 'button', onclick: enterHall }, t.enter, ' ', arrow()),
         h('p', { class: 'how', text: mode3d ? t.how3d : t.how }),
-        kiosk ? null : (mode3d ? h('a', { class: 'alt', href: '?view=2d&lang=' + lang, text: t.simple }) : (want3d ? null : null)),
+        kiosk ? null : (mode3d ? h('a', { class: 'alt', href: '?view=2d&lang=' + lang, text: t.simple })
+          : why3d ? h('p', { class: 'alt' }, why3d === 'view' ? '' : t.no3d + ' (' + why3d + ') ', hasGL ? h('button', { class: 'linkbtn', type: 'button', style: 'color:var(--tealInk)', onclick: force3d, text: t.try3d }) : null) : null),
         notice),
       h('div', { class: 'ticketwrap' }, ticket));
   }
@@ -881,7 +882,9 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 
   /* ---------- the 3D hall (hall3d.js); the flat hall stays as the fallback ---------- */
   var H3 = null, mode3d = false, openBay = -1, near3 = -1;
-  var want3d = q.get('view') !== '2d' && !reduce && (function () { try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } })();
+  var hasGL = (function () { try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } })();
+  var want3d = q.get('view') !== '2d' && hasGL;
+  var why3d = q.get('view') === '2d' ? 'view' : hasGL ? '' : 'this browser has 3D graphics (WebGL) turned off';
   function screenText(i) {
     var r = C.rooms[i - 1], rt = t.rooms[r.id], st = status(r);
     return { num: t.room + ' 0' + i, title: rt.title, meta: rt.kind + ' · ' + rt.time, cta: st === 'done' ? t.completed : st === 'tried' ? t.tried : t.screenLabel, state: st };
@@ -892,16 +895,20 @@ html[lang="ar"] #bubble b{letter-spacing:0}
       if (!$('gl').clientHeight) throw new Error('no room for the canvas');
       H3 = window.CP_HALL3D.create({
         canvas: $('gl'), bubble: $('bubble'), rooms: C.rooms, windows: SKY.map(function (k, i) { return windowSvg(i); }),
-        text: screenText, banner: function () { return { eyebrow: t.eyebrow }; }, lang: function () { return lang; },
+        text: screenText, banner: function () { return { eyebrow: t.eyebrow }; }, lang: function () { return lang; }, calm: reduce,
         onNear: near3d, onArrive: function (i, open) { if (open) openPanel(i); }, onStep: function () { SND.walking(); }
       });
       if (entered) H3.enter();
     } catch (e) { leave3d(String(e && e.message || e)); }
   }
   function leave3d(why) {
-    if (!mode3d) return; mode3d = false; document.body.classList.remove('mode3d'); closePanel(true); io.disconnect(); build();
+    if (!mode3d) return; mode3d = false; why3d = String(why || 'unknown'); document.body.classList.remove('mode3d'); closePanel(true); io.disconnect(); build();
     track('flat_fallback', { reason: String(why || '').slice(0, 80) }); try { console.warn('Exhibition: 3D hall not started (' + why + '). Showing the flat hall.'); } catch (e) {}
     toast(t.no3d);
+  }
+  function force3d() {
+    if (mode3d || !hasGL) return; mode3d = true; why3d = ''; document.body.classList.add('mode3d'); io.disconnect(); build(); openPanel(0);
+    if (window.CP_HALL3D) start3d(); else { window.addEventListener('cp-hall3d-ready', start3d); setTimeout(function () { if (!H3) leave3d('the 3D code did not load'); }, 12000); }
   }
   function say(i) {
     if (i === 0) return t.hostHi; if (i === N + 1) return t.exitHi;
@@ -935,7 +942,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     mode3d = true; document.body.classList.add('mode3d');
     if (window.CP_HALL3D) setTimeout(start3d, 0); else window.addEventListener('cp-hall3d-ready', start3d);
     window.addEventListener('cp-hall3d-failed', function () { leave3d(window.CP_HALL3D_FAILED || 'failed'); });
-    setTimeout(function () { if (!H3) leave3d('timeout'); }, 12000);        /* the 3D code did not load: use the flat hall */
+    setTimeout(function () { if (!H3 && mode3d) leave3d('the 3D code did not load in time'); }, 12000);        /* the 3D code did not load: use the flat hall */
   }
 
   /* ---------- the four tastes ---------- */

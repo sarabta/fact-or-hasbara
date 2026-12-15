@@ -277,7 +277,7 @@ function create(o) {
     requestAnimationFrame(frame); if (!running) return;
     const dt = Math.min(0.1, clock.getDelta()), T = clock.elapsedTime;
     let moving = 0;
-    if (!active) me.yaw = ST[0].yaw + Math.sin(T * 0.25) * 0.22;          /* before the visitor walks in: a slow look round */
+    if (!active) me.yaw = ST[0].yaw + (o.calm ? 0 : Math.sin(T * 0.25) * 0.22);          /* before the visitor walks in: a slow look round */
     else if (!paused) {
       const turn = (keys.tl ? 1 : 0) - (keys.tr ? 1 : 0); if (turn) { me.yaw += turn * dt * 1.9; me.turnTo = null; }
       let f = (keys.f ? 1 : 0) - (keys.b ? 1 : 0) + impulse, s = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); impulse *= Math.pow(0.02, dt);
@@ -301,7 +301,7 @@ function create(o) {
       }
       if (moving > 0.001) { me.bob += moving * 2.6; me.dist += moving; if (me.dist > 0.78) { me.dist = 0; o.onStep(); } }
     }
-    camera.position.set(me.x, EYE + (moving > 0.001 ? Math.sin(me.bob) * 0.032 : 0), me.z);
+    camera.position.set(me.x, EYE + (moving > 0.001 && !o.calm ? Math.sin(me.bob) * 0.032 : 0), me.z);
     camera.rotation.set(0, 0, 0); camera.rotateY(me.yaw); camera.rotateX(me.pitch);
 
     /* which station is the visitor standing at */
