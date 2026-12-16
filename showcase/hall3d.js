@@ -229,7 +229,7 @@ function create(o) {
     if (s.screen) {
       const room = o.rooms[i - 1], acc = new THREE.Color(room.accent), dir = s.flip ? -1 : 1;
       const k = new THREE.Group(); k.position.set(s.screen[0], 0, s.screen[1]); if (s.flip) k.rotation.y = Math.PI; scene.add(k);
-      const fr = box(3.3, 2.12, 0.1, darkM, 0, 1.95, 0, k); fr.userData.station = i; clickable.push(fr);
+      const fr = box(3.3, 2.12, 0.1, darkM, 0, 1.95, 0, k); fr.userData.station = i; fr.userData.open = 1; clickable.push(fr);
       box(0.12, 0.9, 0.12, darkM, -1.0, 0.45, -0.02, k); box(0.12, 0.9, 0.12, darkM, 1.0, 0.45, -0.02, k); box(2.5, 0.06, 0.7, darkM, 0, 0.03, 0, k);
       box(3.3, 0.34, 0.1, mat(acc), 0, 3.2, 0, k);
       const head = canvasTex(1024, 110, (g, w, h) => { const t = o.text(i); g.fillStyle = room.accent; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; font(g, 58, 700); g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = rtl() ? 'rtl' : 'ltr'; g.fillText(t.num + '  ·  ' + t.title, w / 2, h / 2 + 4, w - 60); }); redraw.push(head.paint);
@@ -248,7 +248,7 @@ function create(o) {
         const px = R ? 50 : w - 250, py = h - 250;
         if (t.state === 'done') drawPlus(g, px, py, 200, '#00AEAC'); else if (t.state === 'tried') drawPlus(g, px, py, 200, room.accent + '33', room.accent, 7); else drawPlus(g, px, py, 200, null, '#CFC9BC', 6);
       }); redraw.push(scr.paint);
-      const sm = plane(3.12, 1.95, flat(0xffffff, { map: scr.tex }), 0, 1.95, 0.052, 0, k); sm.userData.station = i; clickable.push(sm);
+      const sm = plane(3.12, 1.95, flat(0xffffff, { map: scr.tex }), 0, 1.95, 0.052, 0, k); sm.userData.station = i; sm.userData.open = 1; clickable.push(sm);
       /* the mat to stand on and the light on it */
       const rug = new THREE.Mesh(new THREE.CircleGeometry(1.45, 40), flat(acc, { transparent: true, opacity: 0.22, depthWrite: false })); rug.rotation.x = -Math.PI / 2; rug.position.set(s.spot[0], 0.013, s.spot[1]); rug.userData.station = i; scene.add(rug); clickable.push(rug);
       const ring = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.53, 48), flat(acc, { transparent: true, opacity: 0.7, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(s.spot[0], 0.014, s.spot[1]); scene.add(ring); s.ring = ring;
@@ -269,7 +269,7 @@ function create(o) {
     } else if (s.desk) {
       box(0.9, 1.02, 2.6, navyM, s.desk[0], 0.51, s.desk[1]); box(1.0, 0.06, 2.8, whiteM, s.desk[0], 1.05, s.desk[1]);
       const t = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#002856'; g.fillRect(0, 0, w, h); drawPlus(g, 40, 48, 160, '#00AEAC'); g.fillStyle = '#FFFFFF'; font(g, 54, 700); g.textBaseline = 'middle'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'center'; g.fillText(o.labels().exit, 350, 128, 270); }); redraw.push(t.paint);
-      const pl = plane(2.2, 0.9, flat(0xffffff, { map: t.tex }), s.desk[0] - 0.46, 0.52, s.desk[1], -Math.PI / 2); pl.userData.station = i; clickable.push(pl);
+      const pl = plane(2.2, 0.9, flat(0xffffff, { map: t.tex }), s.desk[0] - 0.46, 0.52, s.desk[1], -Math.PI / 2); pl.userData.station = i; pl.userData.open = 1; clickable.push(pl);
       const rug = new THREE.Mesh(new THREE.CircleGeometry(1.3, 40), flat(TEAL, { transparent: true, opacity: 0.18, depthWrite: false })); rug.rotation.x = -Math.PI / 2; rug.position.set(s.spot[0], 0.013, s.spot[1]); rug.userData.station = i; scene.add(rug); clickable.push(rug);
       obstacles.push({ x: s.desk[0], z: s.desk[1], r: 1.2 }, { x: s.desk[0], z: s.desk[1] - 0.9, r: 0.9 }, { x: s.desk[0], z: s.desk[1] + 0.9, r: 0.9 });
       guideAt(i, s.guide, faceTo(s.guide, s.spot));
@@ -627,7 +627,7 @@ function create(o) {
     if (hit && hit.object.userData.big != null) return actBig(hit.object.userData.big);
     if (hit && hit.object.userData.printer) return actPrinter();
     if (hit && hit.object.userData.story != null) { if (o.onStory) o.onStory(hit.object.userData.story); return; }
-    if (hit) return goTo(hit.object.userData.station, !!ST[hit.object.userData.station].screen || !!ST[hit.object.userData.station].desk);
+    if (hit) return goTo(hit.object.userData.station, !!hit.object.userData.open);          /* only the screen itself opens; the circle and the guide just bring you there */
     const f = ray.intersectObject(floor, false)[0];
     if (f) { const p = { x: f.point.x, z: f.point.z }; resolve(p); me.target = p; me.going = null; me.turnTo = null; mark.position.set(p.x, 0.02, p.z); mark.visible = true; }
   };
@@ -693,7 +693,7 @@ function create(o) {
     let wn = -1, wd = 2.4;
     BIG.forEach((b, i) => {
       if (b.anim) { b.anim = Math.min(1, b.anim + dt / 1.15); poseStrip(b, b.anim); if (b.anim >= 1) { b.anim = 0; b.pasted = true; b.hole.visible = false; if (o.onPaste) o.onPaste(b.j); } }
-      if (!b.pasted) { b.hole.material.opacity = 0.62 + Math.sin(T * 3 + i) * 0.3; const d = Math.hypot(b.spot.x - me.x, b.spot.z - me.z); if (active && d < wd) { wd = d; wn = i; } }
+      if (!b.pasted) { b.hole.material.opacity = 0.62 + Math.sin(T * 3 + i) * 0.3; const d = Math.hypot(b.spot.x - me.x, b.spot.z - me.z); if (active && d < wd && Math.cos(me.yaw - b.spot.yaw) > 0.25) { wd = d; wn = i; } }          /* near it and turned toward it */
     });
     const pd = Math.hypot(noteSpot.x - me.x, noteSpot.z - me.z); if (active && pd < 2.1 && pd < wd) wn = 99;
     if (wn !== wallNear) { wallNear = wn; if (o.onWallNear) o.onWallNear(wn < 0 ? -1 : wn === 99 ? -2 : BIG[wn].j, wn >= 0 && wn < 99 && !BIG[wn].pasted); }
