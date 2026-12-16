@@ -2,7 +2,7 @@
 
 Live at https://yplus.ps/showcase/ once this folder is deployed (`.github/workflows/deploy.yml`, on every push to main).
 
-A 3D exhibition hall the visitor walks around in, standing in for the in-person showcase. The visitor moves in first person (drag to look, click or tap the floor to walk, or use the arrow keys). The four screens stand in the room, a Y+ guide stands at each and speaks when the visitor comes close, and other attendees wander the hall.
+A 3D exhibition hall the visitor walks around in, standing in for the in-person showcase. It is a quiet stone gallery: limestone walls, a slab floor with a band of patterned tiles, timber beams, arched windows onto terraced hills, and nothing in the room but the work. The visitor moves in first person (drag to look, click or tap the floor to walk, or use the arrow keys), and the arrow at the bottom walks them from one work to the next along a fixed path. The four screens stand in the room, each playing a short loop of its piece; stepping up to one opens it. A short note from Y+ appears at the top when the visitor reaches a screen.
 
 Browsers without 3D support, visitors who ask their device for reduced motion, and `?view=2d` get the flat side-scrolling hall instead, with the same content:
 

@@ -426,13 +426,12 @@ html[dir="rtl"] .track.go .ln{animation-direction:reverse}
 #prompt button:hover{background:var(--navy);color:#fff}
 #prompt kbd{font:600 12px "IBM Plex Mono",monospace;border:1.5px solid currentColor;border-radius:5px;padding:1px 6px;margin-inline-start:10px;opacity:.7}
 @keyframes pulse{50%{transform:scale(1.04)}}
-.mode3d #bubble{display:block;position:fixed;left:0;top:0;z-index:4;width:290px;margin-left:-145px;margin-top:-18px;pointer-events:none}
+.mode3d #bubble{display:block;position:fixed;left:50%;top:calc(var(--topH) + 14px);z-index:4;width:min(460px,calc(100vw - 24px));transform:translateX(-50%);pointer-events:none}
 .mode3d #bubble[hidden]{display:none !important}
-#bubble .in{position:absolute;bottom:0;left:0;right:0;background:var(--surface);border:2px solid var(--navy);border-radius:16px;padding:11px 14px;font-size:15px;line-height:1.4;color:var(--ink);box-shadow:var(--shadow);animation:pop .3s both}
-#bubble .in::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;margin-left:-7px;background:var(--surface);border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(45deg)}
+#bubble .in{background:color-mix(in srgb,var(--surface) 94%,transparent);border:2px solid var(--navy);border-radius:16px;padding:11px 14px;font-size:15px;line-height:1.4;color:var(--ink);box-shadow:var(--shadow);animation:pop .3s both}
 #bubble b{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tealInk);margin-bottom:2px}
 html[lang="ar"] #bubble b{letter-spacing:0}
-.hint3d{position:fixed;z-index:4;left:0;right:0;top:calc(var(--topH) + 14px);display:none;justify-content:center;pointer-events:none}
+.hint3d{position:fixed;z-index:4;left:0;right:0;bottom:calc(var(--floorH) + 18px);display:none;justify-content:center;pointer-events:none}
 .mode3d .hint3d.on{display:flex}
 .hint3d span{background:rgba(0,40,86,.86);color:#fff;font-size:14px;font-weight:500;padding:8px 16px;border-radius:999px;text-align:center;max-width:92vw}
 .alt{display:inline-block;margin-top:10px;font-size:13.5px;color:var(--muted)}
@@ -448,7 +447,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 #story textarea:focus{outline:3px solid var(--action);outline-offset:1px;border-color:var(--navy)}
 #story .small{font-size:13px;color:var(--muted);font-weight:400}
 #story .row{display:flex;gap:10px;flex-wrap:wrap}
-.mode3d #hintWall.on{display:flex;top:auto;bottom:calc(var(--floorH) + 18px)}
+.mode3d #hintWall.on{display:flex}
 #hintWall span{background:var(--surface);color:var(--navy);border:2px solid var(--navy);font-weight:600;font-size:15px;padding:10px 18px;box-shadow:var(--shadow)}
 .sum .sheet{width:30px;height:40px;justify-self:center;background:#FBFAF4;border:1.5px solid var(--line);box-shadow:3px 3px 0 #EDEAE0,0 1px 3px rgba(0,40,86,.2);transform:rotate(-4deg)}
 #story p{font-size:19px;line-height:1.35;font-weight:600;color:var(--navy)}
@@ -459,7 +458,6 @@ html[lang="ar"] #bubble b{letter-spacing:0}
   .mode3d .bay.room.is-open .wall{padding-inline-end:104px}
   #prompt button{min-height:54px;font-size:17px;padding:0 24px}
   #prompt kbd{display:none}
-  .mode3d #bubble{width:240px;margin-left:-120px}
   #bubble .in{font-size:14px}
 }
 
@@ -810,14 +808,14 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     var sb = $('snd'); sb.setAttribute('aria-pressed', String(SND.isOn())); sb.setAttribute('aria-label', SND.isOn() ? t.soundOn : t.soundOff); sb.title = SND.isOn() ? t.soundOn : t.soundOff;
 
     var nav = $('nav'); nav.textContent = '';
-    nav.appendChild(h('button', { class: 'nb prev', id: 'prev', type: 'button', 'aria-label': t.walkBack, onclick: function () { goTo(here - 1); } }, arrow(true)));
+    nav.appendChild(h('button', { class: 'nb prev', id: 'prev', type: 'button', 'aria-label': t.walkBack, onclick: function () { stepBy(-1); } }, arrow(true)));
     var map = h('div', { class: 'map', role: 'group', 'aria-label': t.hall });
     for (var i = 0; i <= N + 1; i++) (function (i) {
       var label = i === 0 ? t.entrance : i === N + 1 ? t.exit : t.room + ' ' + i + ': ' + t.rooms[C.rooms[i - 1].id].title;
       map.appendChild(h('button', { type: 'button', 'aria-label': label, title: label, onclick: function () { goTo(i); } }, i === 0 || i === N + 1 ? h('span', { class: 'door' }) : stamp(C.rooms[i - 1])));
     })(i);
     nav.appendChild(map);
-    nav.appendChild(h('button', { class: 'nb next', id: 'next', type: 'button', onclick: function () { sfx('click'); goTo(here + 1); } }, h('span', { class: 't', text: t.walkOn }), arrow()));
+    nav.appendChild(h('button', { class: 'nb next', id: 'next', type: 'button', onclick: function () { sfx('click'); stepBy(1); } }, h('span', { class: 't', text: t.walkOn }), arrow()));
     $('oBack').textContent = ''; $('oBack').appendChild(arrow(true)); $('oBack').appendChild(document.createTextNode(' ' + t.overlayBack));
     $('oTab').textContent = t.newTab + ' ↗';
     markHere();
@@ -836,9 +834,19 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 
   function markHere() {
     bays.forEach(function (b, i) { b.classList.toggle('is-here', i === here); });
-    var p = $('prev'), n = $('next'); if (p) p.disabled = here === 0; if (n) n.disabled = here === N + 1;
+    navState();
     var mb = document.querySelectorAll('.map button'); for (var i = 0; i < mb.length; i++) mb[i].setAttribute('aria-current', String(i === here));
     if (here > 0 && !entered && !mode3d) { entered = true; var tk = $('ticket'); if (tk) tk.classList.add('taken'); }
+  }
+  /* the arrows: in the 3D hall they go work by work along one path; in the flat hall, room by room */
+  function stepBy(d) {
+    if (mode3d && H3 && entered) { closePanel(true); H3.step(d); navState(); return; }
+    goTo(here + d);
+  }
+  function navState() {
+    var p = $('prev'), n = $('next'); if (!p || !n) return;
+    if (mode3d && H3 && entered) { var st = H3.stop(); p.disabled = st.at <= 0; n.disabled = st.at >= st.of - 1; }
+    else { p.disabled = here === 0; n.disabled = here === N + 1; }
   }
   function goTo(i) {
     i = Math.max(0, Math.min(N + 1, i)); var b = bays[i]; if (!b) return;
@@ -899,6 +907,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
       else if (e.key === 'Escape' && $('story').classList.contains('on')) closeStory();
       else if ((e.key === 'e' || e.key === 'E' || e.key === 'Enter') && openBay < 0 && near3 < 1 && entered && H3 && !$('story').classList.contains('on') && !/^(BUTTON|A)$/.test(e.target.tagName)) { if (H3.act()) e.preventDefault(); }
       else if (openBay < 0 && entered && /^[1-4]$/.test(e.key)) goTo(+e.key);
+      else if (openBay < 0 && entered && (e.key === 'PageDown' || e.key === 'PageUp')) { e.preventDefault(); stepBy(e.key === 'PageDown' ? 1 : -1); }
       return;
     }
     var fwd = t.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight', bwd = t.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
@@ -922,7 +931,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     try {
       if (!$('gl').clientHeight) throw new Error('no room for the canvas');
       H3 = window.CP_HALL3D.create({
-        canvas: $('gl'), bubble: $('bubble'), rooms: C.rooms, windows: SKY.map(function (k, i) { return windowSvg(i); }),
+        canvas: $('gl'), rooms: C.rooms,
         text: screenText, taste: function (i) { return tt[C.rooms[i - 1].taste]; }, banner: function () { return { eyebrow: t.eyebrow }; }, lang: function () { return lang; }, calm: reduce,
         logo: window.CP_LOGO || '',
         roll: function (i) { var r = C.rooms[i - 1], rt = t.rooms[r.id]; return { num: t.room + ' 0' + i, title: rt.title, text: rt.wall, meta: rt.kind + ' · ' + rt.time }; },
@@ -932,7 +941,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
         onPasteStart: function () { sfx('pick'); hintWall(-1); },
         onPaste: function (j) { var st = C.stories[j]; visit.pasted = (visit.pasted || []).filter(function (x) { return x !== st.id; }).concat(st.id); saveVisit(); sfx('stamp'); track('wall_paste', { story: st.id }); refreshStamps(); setTimeout(function () { if (openBay < 0) showStory(j); }, 450); },
         onWallNear: function (j, open) { hintWall(j === -2 ? -2 : open ? j : -1); }, onPrinter: showPrinter,
-        onNotePasted: function () { sfx('stamp'); toast(t.noteUp); },
+        onNotePasted: function () { sfx('stamp'); toast(t.noteUp); }, onLeave: function () { $('story').classList.remove('on'); },
         onNear: near3d, onArrive: function (i, open) { if (open) openPanel(i); }, onStep: function () { SND.walking(); }
       });
       if (entered) H3.enter();
@@ -952,7 +961,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
   function hintWall(j) {
     if (j !== undefined) wallHint = j; j = wallHint;
     var el = $('hintWall'), on = j !== -1 && openBay < 0 && entered && near3 < 1 && !$('story').classList.contains('on');
-    if (on) el.firstChild.textContent = j === -2 ? t.printHint : t.pasteHint; el.classList.toggle('on', on);
+    if (on) { el.firstChild.textContent = j === -2 ? t.printHint : t.pasteHint; $('hint3d').classList.remove('on'); } el.classList.toggle('on', on);
   }
   function closeStory() { $('story').classList.remove('on'); if (H3) H3.setPaused(false); hintWall(); try { $('gl').focus({ preventScroll: true }); } catch (e) {} }
   function showStory(j) {
@@ -989,13 +998,14 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     pr.classList.toggle('on', on);
     if (on) { var b = $('promptBtn'); b.textContent = i === N + 1 ? t.seeTicket : t.tryScreen; var k = document.createElement('kbd'); k.textContent = 'E'; b.appendChild(k); }
     if (i >= 0) { $('bubbleWho').textContent = t.guide; $('bubbleText').textContent = say(i); }
+    $('bubble').hidden = !(i >= 0 && openBay < 0 && entered && !$('story').classList.contains('on')); navState();
     $('hint3d').classList.toggle('on', i < 0 && openBay < 0 && entered && !hinted); if (i >= 1) hinted = true;
     hintWall();
   }
   var hinted = false;
   function openPanel(i) {
     if (!mode3d || !bays[i]) return; closePanel(true); openBay = i; here = i; markHere();
-    bays[i].classList.add('is-open'); $('veil').classList.add('on'); $('prompt').classList.remove('on'); $('hint3d').classList.remove('on'); $('story').classList.remove('on'); $('hintWall').classList.remove('on');
+    bays[i].classList.add('is-open'); $('veil').classList.add('on'); $('bubble').hidden = true; $('prompt').classList.remove('on'); $('hint3d').classList.remove('on'); $('story').classList.remove('on'); $('hintWall').classList.remove('on');
     var pc = $('pclose'); pc.classList.toggle('on', i !== 0); pc.textContent = '× ' + t.stepBack;
     if (H3) H3.setPaused(true); if (i > 0) sfx('open');
     var f = bays[i].querySelector('.screen') || bays[i]; try { f.focus({ preventScroll: true }); } catch (e) {}
