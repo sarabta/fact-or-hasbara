@@ -176,10 +176,7 @@ function create(o) {
     const hy = HIP + 0.765;
     add(new THREE.SphereGeometry(0.112, 20, 16), skin, 0, hy, 0.005).scale.set(1, 1.2, 1.06);
     const eye = M(0x1E1A17, 0.4); add(new THREE.SphereGeometry(0.0115, 6, 6), eye, -0.04, hy + 0.012, 0.112); add(new THREE.SphereGeometry(0.0115, 6, 6), eye, 0.04, hy + 0.012, 0.112);
-    if (c.style === 'hijab') {
-      const hj = M(c.scarf); add(new THREE.SphereGeometry(0.128, 20, 16), hj, 0, hy + 0.004, -0.03).scale.set(1.02, 1.2, 1.08);
-      add(new THREE.CylinderGeometry(0.1, 0.255, 0.27, 24), hj, 0, HIP + 0.53, 0.004).scale.z = 0.76;
-    } else if (c.style !== 'bald') {
+    if (c.style !== 'bald') {
       const cap = add(new THREE.SphereGeometry(0.1195, 18, 12, 0, Math.PI * 2, 0, 1.78), hairM, 0, hy + 0.004, -0.012); cap.scale.set(1.02, 1.2, 1.08); cap.rotation.x = -0.34;
       if (c.style === 'long') add(new THREE.SphereGeometry(0.115, 16, 12), hairM, 0, hy - 0.1, -0.068).scale.set(1.0, 1.75, 0.62);
       if (c.style === 'bun') add(new THREE.SphereGeometry(0.056, 12, 10), hairM, 0, hy + 0.115, -0.095);
@@ -211,7 +208,7 @@ function create(o) {
   /* ---------- the four screens ---------- */
   const guides = [];
   const GUIDE = [
-    { skin: SKIN[2], hair: HAIRC[0], style: 'short' }, { skin: SKIN[1], style: 'hijab', scarf: 0xF2ECE2 }, { skin: SKIN[3], hair: HAIRC[1], style: 'short' },
+    { skin: SKIN[2], hair: HAIRC[0], style: 'short' }, { skin: SKIN[1], hair: HAIRC[0], style: 'long' }, { skin: SKIN[3], hair: HAIRC[1], style: 'short' },
     { skin: SKIN[1], hair: HAIRC[2], style: 'long' }, { skin: SKIN[2], hair: HAIRC[0], style: 'bun' }, { skin: SKIN[2], hair: HAIRC[3], style: 'short' }
   ];
   function faceTo(from, to) { return Math.atan2(to[0] - from[0], to[1] - from[1]); }   /* people are modelled facing +z */
