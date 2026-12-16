@@ -439,6 +439,18 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 #story{display:none}
 .mode3d #story.on{display:grid;gap:10px;position:fixed;z-index:8;left:0;right:0;bottom:calc(var(--floorH) + 16px);margin-inline:auto;width:min(460px,calc(100vw - 24px));background:var(--surface);border:2px solid var(--navy);border-radius:18px;padding:16px 18px;box-shadow:0 16px 44px rgba(0,40,86,.28);animation:pop .3s both}
 #story b{color:var(--tealInk)}
+#story .who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+#story .who img{width:92px;border-radius:6px;border:5px solid #FBFAF4;box-shadow:0 2px 8px rgba(0,40,86,.25);transform:rotate(-2deg)}
+#story h3{font-size:24px;line-height:1.15;color:var(--navy);margin:0 0 4px}
+#story h3 span{display:block}
+#story .more{font-size:14.5px;font-weight:400;color:var(--muted);line-height:1.45;margin-top:6px}
+#story textarea{width:100%;min-height:84px;resize:none;font:600 19px/1.35 "IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--navy);background:#FBFAF4;border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+#story textarea:focus{outline:3px solid var(--action);outline-offset:1px;border-color:var(--navy)}
+#story .small{font-size:13px;color:var(--muted);font-weight:400}
+#story .row{display:flex;gap:10px;flex-wrap:wrap}
+.mode3d #hintWall.on{display:flex;top:auto;bottom:calc(var(--floorH) + 18px)}
+#hintWall span{background:var(--surface);color:var(--navy);border:2px solid var(--navy);font-weight:600;font-size:15px;padding:10px 18px;box-shadow:var(--shadow)}
+.sum .sheet{width:30px;height:40px;justify-self:center;background:#FBFAF4;border:1.5px solid var(--line);box-shadow:3px 3px 0 #EDEAE0,0 1px 3px rgba(0,40,86,.2);transform:rotate(-4deg)}
 #story p{font-size:19px;line-height:1.35;font-weight:600;color:var(--navy)}
 #story .b{min-height:46px;font-size:15.5px}
 @media (max-width:860px){
@@ -490,6 +502,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
 <div id="prompt"><button type="button" id="promptBtn"></button></div>
 <button type="button" id="pclose"></button>
 <div class="hint3d" id="hint3d"><span></span></div>
+<div class="hint3d" id="hintWall" role="status"><span></span></div>
 <div id="story" role="dialog"></div>
 
 <footer class="floor" id="floor">
@@ -755,6 +768,12 @@ html[lang="ar"] #bubble b{letter-spacing:0}
           h('b', null, t.rooms[r.id].title, st === 'done' ? h('em', { text: t.rooms[r.id].badge }) : null),
           line ? h('span', { text: line }) : h('span', null, t.notTried + ' · ', h('button', { class: 'linkbtn', type: 'button', onclick: function () { goTo(i + 1); }, text: t.goRoom })))));
     });
+    if (mode3d && (C.stories || []).length) {
+      var big = (C.stories || []).filter(function (x) { return x.name || x.id === 'DgCYdZMmIjK'; }), got = (visit.pasted || []).length;
+      list.appendChild(h('li', null, h('span', { class: 'sheet' }),
+        h('div', null, h('b', { text: t.wallTitle }), h('span', { text: fill(t.wallSum, { n: got, m: big.length }) }), h('br'),
+          visit.note ? h('span', { dir: 'auto', text: '“' + visit.note + '”' }) : h('span', null, t.noteNone + ' · ', h('button', { class: 'linkbtn', type: 'button', onclick: function () { closePanel(true); near3d(-1); if (H3) H3.walkTo(H3.notePlace(), showPrinter); }, text: t.noteGo })))));
+    }
     var side = h('div', { class: 'side' });
     if (!kiosk) {
       side.appendChild(h('div', { class: 'card' }, h('h3', { text: t.shareTitle }), h('p', { text: t.shareText }), h('div', { class: 'act' }, h('button', { class: 'b pri', type: 'button', onclick: share, text: t.shareBtn }))));
@@ -877,6 +896,8 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     if (mode3d) {
       if (e.key === 'Escape' && openBay > 0) closePanel();
       else if ((e.key === 'e' || e.key === 'E' || e.key === 'Enter') && openBay < 0 && near3 >= 1 && !/^(BUTTON|A)$/.test(e.target.tagName)) { e.preventDefault(); openPanel(near3); }
+      else if (e.key === 'Escape' && $('story').classList.contains('on')) closeStory();
+      else if ((e.key === 'e' || e.key === 'E' || e.key === 'Enter') && openBay < 0 && near3 < 1 && entered && H3 && !$('story').classList.contains('on') && !/^(BUTTON|A)$/.test(e.target.tagName)) { if (H3.act()) e.preventDefault(); }
       else if (openBay < 0 && entered && /^[1-4]$/.test(e.key)) goTo(+e.key);
       return;
     }
@@ -905,11 +926,17 @@ html[lang="ar"] #bubble b{letter-spacing:0}
         text: screenText, banner: function () { return { eyebrow: t.eyebrow }; }, lang: function () { return lang; }, calm: reduce,
         logo: window.CP_LOGO || '',
         roll: function (i) { var r = C.rooms[i - 1], rt = t.rooms[r.id]; return { num: t.room + ' 0' + i, title: rt.title, text: rt.wall, meta: rt.kind + ' · ' + rt.time }; },
-        labels: function () { return { welcome: t.welcome, exit: t.exit, eyebrow: t.eyebrow, lede: t.lede, story: t.storyLabel, watch: t.watchIg, tagline: (C.tagline || {})[lang] || (C.tagline || {}).en || '' }; },
-        stories: function () { return C.stories || []; }, onStory: showStory,
+        labels: function () { return { welcome: t.welcome, exit: t.exit, eyebrow: t.eyebrow, lede: t.lede, story: t.storyLabel, watch: t.watchIg, noteAsk: t.noteAsk, tagline: (C.tagline || {})[lang] || (C.tagline || {}).en || '' }; },
+        stories: function () { return C.stories || []; }, series: function () { return C.series || null; }, onStory: showStory,
+        pasted: function () { return visit.pasted || []; }, note: function () { return visit.note || ''; },
+        onPasteStart: function () { sfx('pick'); hintWall(-1); },
+        onPaste: function (j) { var st = C.stories[j]; visit.pasted = (visit.pasted || []).filter(function (x) { return x !== st.id; }).concat(st.id); saveVisit(); sfx('stamp'); track('wall_paste', { story: st.id }); refreshStamps(); setTimeout(function () { if (openBay < 0) showStory(j); }, 450); },
+        onWallNear: function (j, open) { hintWall(j === -2 ? -2 : open ? j : -1); }, onPrinter: showPrinter,
+        onNotePasted: function () { sfx('stamp'); toast(t.noteUp); },
         onNear: near3d, onArrive: function (i, open) { if (open) openPanel(i); }, onStep: function () { SND.walking(); }
       });
       if (entered) H3.enter();
+      if (q.get('debug')) window.CP_H3 = H3;
     } catch (e) { leave3d(String(e && e.message || e)); }
   }
   function leave3d(why) {
@@ -921,12 +948,36 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     if (mode3d || !hasGL) return; mode3d = true; why3d = ''; document.body.classList.add('mode3d'); io.disconnect(); build(); openPanel(0);
     if (window.CP_HALL3D) start3d(); else { window.addEventListener('cp-hall3d-ready', start3d); setTimeout(function () { if (!H3) leave3d('the 3D code did not load'); }, 12000); }
   }
+  var wallHint = -1;
+  function hintWall(j) {
+    if (j !== undefined) wallHint = j; j = wallHint;
+    var el = $('hintWall'), on = j !== -1 && openBay < 0 && entered && near3 < 1 && !$('story').classList.contains('on');
+    if (on) el.firstChild.textContent = j === -2 ? t.printHint : t.pasteHint; el.classList.toggle('on', on);
+  }
+  function closeStory() { $('story').classList.remove('on'); if (H3) H3.setPaused(false); hintWall(); try { $('gl').focus({ preventScroll: true }); } catch (e) {} }
   function showStory(j) {
-    var st = (C.stories || [])[j]; if (!st) return; var box = $('story'), ar = lang === 'ar' && st.ar;
-    box.textContent = ''; box.appendChild(h('b', { class: 'mono', text: t.storyLabel }));
-    box.appendChild(h('p', { lang: ar ? 'ar' : 'en', dir: ar ? 'rtl' : 'ltr', text: ar ? st.ar : st.text }));
-    box.appendChild(h('div', { class: 'row' }, kiosk ? null : h('a', { class: 'b pri', href: st.url, target: '_blank', rel: 'noopener', onclick: function () { track('story_open', { story: j }); }, text: t.watchIg + ' ↗' }), h('button', { class: 'b soft', type: 'button', onclick: function () { box.classList.remove('on'); }, text: t.stepBack })));
-    box.classList.add('on'); sfx('pick'); track('story_view', { story: j });
+    var st = (C.stories || [])[j]; if (!st) return; var box = $('story'), ar = lang === 'ar' && st.ar, url = st.url || 'https://www.instagram.com/p/' + st.id + '/';
+    var txt = h('div', null), sr = C.series;
+    txt.appendChild(h('b', { class: 'mono', text: st.name && sr ? sr.ar + ' · ' + sr.en : t.storyLabel }));
+    if (st.name) txt.appendChild(h('h3', null, h('span', { lang: 'ar', dir: 'rtl', text: st.nameAr || '' }), h('span', { lang: 'en', dir: 'ltr', text: st.name })));
+    txt.appendChild(h('p', { lang: ar ? 'ar' : 'en', dir: ar ? 'rtl' : 'ltr', text: ar ? st.ar : st.text }));
+    var more = ar ? st.moreAr : st.more; if (more) txt.appendChild(h('p', { class: 'more', lang: ar ? 'ar' : 'en', dir: ar ? 'rtl' : 'ltr', text: more }));
+    box.textContent = ''; box.appendChild(h('div', { class: 'who' }, st.img ? h('img', { src: st.img, alt: '' }) : null, txt));
+    box.appendChild(h('div', { class: 'row' }, kiosk ? null : h('a', { class: 'b pri', href: url, target: '_blank', rel: 'noopener', onclick: function () { track('story_open', { story: st.id }); }, text: t.watchIg + ' ↗' }), h('button', { class: 'b soft', type: 'button', onclick: closeStory, text: t.stepBack })));
+    box.classList.add('on'); hintWall(); sfx('pick'); track('story_view', { story: st.id });
+  }
+  /* the printer: the visitor's own sheet for the wall */
+  function showPrinter() {
+    var box = $('story'), ta = h('textarea', { maxlength: '90', rows: '2', placeholder: t.notePh, 'aria-label': t.noteAsk, dir: 'auto' }); ta.value = visit.note || '';
+    var go = function () {
+      var v = ta.value.replace(/\s+/g, ' ').trim().slice(0, 90); if (!v) { ta.focus(); return; }
+      visit.note = v; saveVisit(); box.classList.remove('on'); if (H3) { H3.setPaused(false); H3.setNote(v, true); } sfx('ticket'); track('wall_note', {}); refreshStamps(); try { $('gl').focus({ preventScroll: true }); } catch (e) {}
+    };
+    ta.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'Escape') closeStory(); });
+    box.textContent = ''; box.appendChild(h('b', { class: 'mono', text: t.noteLabel })); box.appendChild(h('p', { text: t.noteAsk })); box.appendChild(ta);
+    box.appendChild(h('p', { class: 'small', text: t.notePrivacy }));
+    box.appendChild(h('div', { class: 'row' }, h('button', { class: 'b pri', type: 'button', onclick: go, text: t.notePrint }), h('button', { class: 'b soft', type: 'button', onclick: closeStory, text: t.stepBack })));
+    box.classList.add('on'); hintWall(); if (H3) H3.setPaused(true); sfx('open'); setTimeout(function () { try { ta.focus(); } catch (e) {} }, 60);
   }
   function say(i) {
     if (i === 0) return t.hostHi; if (i === N + 1) return t.exitHi;
@@ -939,11 +990,12 @@ html[lang="ar"] #bubble b{letter-spacing:0}
     if (on) { var b = $('promptBtn'); b.textContent = i === N + 1 ? t.seeTicket : t.tryScreen; var k = document.createElement('kbd'); k.textContent = 'E'; b.appendChild(k); }
     if (i >= 0) { $('bubbleWho').textContent = t.guide; $('bubbleText').textContent = say(i); }
     $('hint3d').classList.toggle('on', i < 0 && openBay < 0 && entered && !hinted); if (i >= 1) hinted = true;
+    hintWall();
   }
   var hinted = false;
   function openPanel(i) {
     if (!mode3d || !bays[i]) return; closePanel(true); openBay = i; here = i; markHere();
-    bays[i].classList.add('is-open'); $('veil').classList.add('on'); $('prompt').classList.remove('on'); $('hint3d').classList.remove('on'); $('story').classList.remove('on');
+    bays[i].classList.add('is-open'); $('veil').classList.add('on'); $('prompt').classList.remove('on'); $('hint3d').classList.remove('on'); $('story').classList.remove('on'); $('hintWall').classList.remove('on');
     var pc = $('pclose'); pc.classList.toggle('on', i !== 0); pc.textContent = '× ' + t.stepBack;
     if (H3) H3.setPaused(true); if (i > 0) sfx('open');
     var f = bays[i].querySelector('.screen') || bays[i]; try { f.focus({ preventScroll: true }); } catch (e) {}

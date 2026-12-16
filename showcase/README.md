@@ -15,6 +15,7 @@ Browsers without 3D support, visitors who ask their device for reduced motion, a
   4. One Love, Two IDs (`/TwoIDs/`, repo `sarabta/yplus-website`): choose an ID and travel the 15 km to Nour.
 - **Play the full piece** opens the real interactive inside the hall, with a "Back to the hall" bar.
 - **Exit**: the ticket with what the visitor did, share, tell your story, follow.
+- **The walls of the 3D hall** carry Y+'s own Instagram posts, as if the team had printed them on an office printer and pasted them up. Three portraits from the Friday series and one drawing are blown up in one ink over A3 sheets; the visitor pastes the last strip of each (the name, or the first line of the caption). Other posts hang as colour prints held with tape, with lines from their captions in large type. A printer by the exit lets the visitor print one sentence of their own, which stays in their browser. To change the posts, edit `stories` in `data.js` and put the cover pictures in `assets/ig/` (about 480 px wide); where each one hangs is set by its id in `hall3d.js`.
 
 ## Files
 

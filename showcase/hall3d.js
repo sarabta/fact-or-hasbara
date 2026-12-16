@@ -1,7 +1,8 @@
 /* The 3D exhibition hall: a room the visitor walks around in first person,
-   dressed like a real Y+ event. Four screens stand in the space with a Y+
-   guide beside each, attendees wander and chat, and the page (index.html)
-   opens its panels when the visitor steps up to a screen.
+   dressed the way a small team dresses a borrowed hall. Four screens stand in
+   the space with a Y+ guide beside each, attendees wander and chat, and the
+   walls carry Y+'s Instagram posts, printed sheet by sheet and pasted up.
+   The page (index.html) opens its panels when the visitor steps up to a screen.
    Uses three.js (vendor/three.min.js, MIT licence), loaded before this file. */
 (function () {
 'use strict';
@@ -126,7 +127,7 @@ function create(o) {
   frieze(W, 0, HALL.z0 + 0.01, 0); frieze(W, 0, HALL.z1 - 0.01, Math.PI); frieze(D, HALL.x1 - 0.01, 0, -Math.PI / 2); frieze(D, HALL.x0 + 0.01, 0, Math.PI / 2);
 
   /* windows: morning to night down the hall */
-  const WIN = [[-6.5, HALL.z1, Math.PI, 0], [-0.5, HALL.z0, 0, 1], [-11.5, HALL.z0, 0, 2], [5.0, HALL.z1, Math.PI, 3], [11.0, HALL.z0, 0, 4]];
+  const WIN = [[-6.5, HALL.z1, Math.PI, 0], [-11.5, HALL.z0, 0, 2], [11.0, HALL.z0, 0, 4]];
   WIN.forEach((w) => {
     const svg = (o.windows[w[3]] || '').replace('<svg class="win"', '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="572"');
     const img = new Image(); const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace;
@@ -307,27 +308,246 @@ function create(o) {
     g.fillStyle = '#FFFFFF'; g.fillRect(0, h - 190, w, 190); drawLogo(g, 44, h - 150, 100);
   });
 
-  /* story posters: real Y+ stories, each one opens its reel */
-  [[-3.3, HALL.z0, 0], [2.3, HALL.z0, 0], [2.5, HALL.z1, Math.PI], [7.4, HALL.z1, Math.PI], [HALL.x0, -4.3, Math.PI / 2], [HALL.x0, 4.0, Math.PI / 2]].forEach((q, j) => {
-    const t = canvasTex(640, 800, (g, w, h) => {
-      const st = o.stories()[j]; if (!st) { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); return; }
-      const ar = rtl() && st.ar, txt = ar ? st.ar : st.text, L = o.labels();
-      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.fillStyle = '#002856'; g.fillRect(0, 0, w, 300);
-      drawPlus(g, w - 300, -40, 380, 'rgba(0,174,172,.28)');
-      g.fillStyle = '#00AEAC'; g.beginPath(); g.arc(110, 150, 62, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(92, 116); g.lineTo(92, 184); g.lineTo(148, 150); g.closePath(); g.fill();
-      g.fillStyle = '#FFFFFF'; g.textBaseline = 'middle'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 34, 600, true); g.fillText(rtl() ? L.story : String(L.story).toUpperCase(), 200, 150, w - 230);
-      g.fillStyle = '#002856'; g.textBaseline = 'top'; g.direction = ar ? 'rtl' : 'ltr'; g.textAlign = 'start';
-      g.font = '700 46px ' + (ar ? '"IBM Plex Sans Arabic", ' : '') + '"IBM Plex Sans", system-ui, sans-serif'; wrap(g, txt, ar ? w - 50 : 50, 350, w - 100, 62, 5);
-      g.fillStyle = '#00807E'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'left'; font(g, 30, 700); g.fillText(L.watch + '  ▸', 50, h - 96, w - 240); drawLogo(g, w - 170, h - 120, 76);
-    }); redraw.push(t.paint);
-    const onX = q[2] === Math.PI / 2, off = q[2] === Math.PI ? -1 : 1;
-    const fx = onX ? q[0] + 0.03 : q[0], fz = onX ? q[1] : q[1] + off * 0.03;
-    const fr = box(onX ? 0.05 : 1.36, 1.68, onX ? 1.36 : 0.05, navyM, fx, 2.25, fz); fr.castShadow = false;
-    const pl = plane(1.28, 1.6, flat(0xffffff, { map: t.tex }), onX ? q[0] + 0.06 : q[0], 2.25, onX ? q[1] : q[1] + off * 0.06, q[2]); pl.userData.story = j; clickable.push(pl);
-  });
+  /* ---------- the walls: Y+'s own Instagram posts, printed on an office printer and pasted up ----------
+     A phone post has to become wall size, so the big ones are split over A3 sheets and
+     printed in one ink as dots. One strip of each is still on the floor: the visitor pastes it. */
+  const PAPER = '#FBFAF4', INK = '#0B2A52', SW = 0.297, SH = 0.42;
+  const stories = (o.stories && o.stories()) || [], byId = {}; stories.forEach((s, j) => { if (s && s.id) byId[s.id] = j; });
+  function rnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const pics = {};
+  function pic(src, cb) {
+    let p = pics[src]; if (!p) { p = pics[src] = { img: new Image(), ok: false, cbs: [] }; p.img.onload = () => { p.ok = true; p.cbs.forEach((f) => f()); p.cbs = []; }; p.img.src = src; }
+    if (p.ok) cb(); else p.cbs.push(cb); return p.img;
+  }
+  /* a place on a wall. n and s are the long walls, w the door wall, e the far wall.
+     u runs along the wall in hall coordinates; inside the group, +x is the viewer's right. */
+  function onWall(side, u, y, depth) {
+    const g = new THREE.Group(), d = 0.012 + (depth || 0) * 0.012;
+    if (side === 'n') g.position.set(u, y, HALL.z0 + d);
+    else if (side === 's') { g.position.set(u, y, HALL.z1 - d); g.rotation.y = Math.PI; }
+    else if (side === 'w') { g.position.set(HALL.x0 + d, y, u); g.rotation.y = Math.PI / 2; }
+    else { g.position.set(HALL.x1 - d, y, u); g.rotation.y = -Math.PI / 2; }
+    scene.add(g); return g;
+  }
+  function standAt(side, u, back) {
+    return side === 'n' ? { x: u, z: HALL.z0 + back, yaw: 0 } : side === 's' ? { x: u, z: HALL.z1 - back, yaw: Math.PI } : side === 'w' ? { x: HALL.x0 + back, z: u, yaw: Math.PI / 2 } : { x: HALL.x1 - back, z: u, yaw: -Math.PI / 2 };
+  }
+  function tape(g, x, y, rot, len) { const m = new THREE.Mesh(new THREE.PlaneGeometry(len || 0.15, 0.042), flat(0xE6D7A2, { transparent: true, opacity: 0.9 })); m.position.set(x, y, 0.005); m.rotation.z = rot; g.add(m); return m; }
+  function under(g, w, h) { plane(w + 0.05, h + 0.05, flat(0x1B2330, { transparent: true, opacity: 0.1, depthWrite: false }), 0.014, -0.018, -0.005, 0, g); }
+
+  /* a picture cut into sheets: every sheet keeps the printer's white margin, sits a little
+     off its neighbours and comes out a little lighter or darker than the one beside it */
+  function tiled(g, w, h, cols, rows, seed, src, skip, calm) {
+    const r = rnd(seed), cw = w / cols, rh = h / rows, m = calm ? 0 : Math.max(2.5, cw * 0.034), q = calm ? 0.3 : 1;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const dx = (r() - 0.5) * cw * 0.034 * q, dy = (r() - 0.5) * cw * 0.034 * q, a = (r() - 0.5) * 0.014 * q, tone = r();
+      if (skip && skip(x, y)) continue;
+      g.save(); g.translate(x * cw + cw / 2 + dx, y * rh + rh / 2 + dy); g.rotate(a);
+      g.fillStyle = tone > 0.55 ? PAPER : tone > 0.2 ? '#F7F4EA' : '#F2EFE4'; g.fillRect(-cw / 2 + 0.5, -rh / 2 + 0.5, cw - 1, rh - 1);
+      g.strokeStyle = 'rgba(15,31,56,.16)'; g.lineWidth = 1; g.strokeRect(-cw / 2 + 0.5, -rh / 2 + 0.5, cw - 1, rh - 1);
+      g.beginPath(); g.rect(-cw / 2 + m, -rh / 2 + m, cw - 2 * m, rh - 2 * m); g.clip();
+      g.globalAlpha = calm ? 0.86 + tone * 0.14 : 0.74 + tone * 0.26; g.drawImage(src, x * cw, y * rh, cw, rh, -cw / 2, -rh / 2, cw, rh);
+      g.restore();
+    }
+  }
+  function cover(g, img, w, h, crop) {
+    const c = crop || [0, 0, 1, 1], sx = c[0] * img.naturalWidth, sy = c[1] * img.naturalHeight; let sw = (c[2] - c[0]) * img.naturalWidth, sh = (c[3] - c[1]) * img.naturalHeight;
+    const k = Math.max(w / sw, h / sh), cw = w / k, ch = h / k; g.drawImage(img, sx + (sw - cw) / 2, sy + (sh - ch) / 2, cw, ch, 0, 0, w, h);
+  }
+  /* the picture as one-ink dots, the way a photocopier screens a photograph */
+  function halftone(img, w, h, crop, curve) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    const sw = Math.round(w / 4), sh = Math.round(h / 4), s = document.createElement('canvas'); s.width = sw; s.height = sh; const sg = s.getContext('2d'); cover(sg, img, sw, sh, crop);
+    let d; try { d = sg.getImageData(0, 0, sw, sh).data; } catch (e) { g.drawImage(s, 0, 0, w, h); return c; }
+    const a = w / 86; let n = 0; g.fillStyle = INK; g.beginPath();
+    for (let row = 0, y = 0; y < h + a; row++, y += a / 2) for (let x = (row % 2) * a / 2; x < w + a; x += a) {
+      const px = Math.min(sw - 1, Math.round(x / 4)), py = Math.min(sh - 1, Math.round(y / 4)), k = (py * sw + px) * 4;
+      let L = (d[k] * 0.299 + d[k + 1] * 0.587 + d[k + 2] * 0.114) / 255; L = Math.pow(Math.min(1, Math.max(0, (L - 0.09) / 0.74)), curve || 1.15);
+      const rad = a * 0.53 * Math.sqrt(1 - L); if (rad < 0.7) continue;
+      g.moveTo(x + rad, y); g.arc(x, y, rad, 0, 6.2832); if (++n > 2500) { g.fill(); g.beginPath(); n = 0; }
+    }
+    g.fill(); return c;
+  }
+  /* a pen drawing keeps its lines: paper drops out, ink stays */
+  function lineprint(img, w, h, crop) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; cover(g, img, w, h, crop);
+    let im; try { im = g.getImageData(0, 0, w, h); } catch (e) { return c; }
+    const d = im.data;
+    for (let k = 0; k < d.length; k += 4) { const L = (d[k] * 0.299 + d[k + 1] * 0.587 + d[k + 2] * 0.114) / 255; d[k] = 11; d[k + 1] = 42; d[k + 2] = 82; d[k + 3] = L < 0.52 ? 240 : L < 0.8 ? Math.round((0.8 - L) / 0.28 * 240) : 0; }
+    g.putImageData(im, 0, 0); return c;
+  }
+  /* words set as large as the sheets allow */
+  function setWords(g, w, h, lines, o2) {
+    const ar = /[؀-ۿ]/.test(lines.join('')), fam = (ar ? '"IBM Plex Sans Arabic", ' : '') + '"IBM Plex Sans", system-ui, sans-serif', pad = w * 0.045;
+    let px = h; const fits = (p) => { g.font = '700 ' + p + 'px ' + fam; return lines.length * p * 1.12 <= h * 0.84 && lines.every((l) => g.measureText(l).width <= w - pad * 2); };
+    while (px > 12 && !fits(px)) px -= 2;
+    const mid = o2 && o2.center; g.font = '700 ' + px + 'px ' + fam; g.fillStyle = (o2 && o2.color) || INK; g.textBaseline = 'middle'; g.textAlign = mid ? 'center' : ar ? 'right' : 'left';
+    const y0 = h / 2 - (lines.length - 1) * px * 1.12 / 2;
+    lines.forEach((l, i) => { g.direction = /[\u0600-\u06FF]/.test(l) ? 'rtl' : 'ltr'; g.fillText(l, mid ? w / 2 : ar ? w - pad : pad, y0 + i * px * 1.12 + px * 0.04); });
+  }
+  function breakLines(g, text, n, fam) {          /* split a sentence into n lines of about equal length */
+    const ws = String(text).split(' '); if (n <= 1 || ws.length < n) return [String(text)];
+    g.font = '700 40px ' + fam; const total = g.measureText(text).width, out = []; let line = '';
+    ws.forEach((wd) => { const t = line ? line + ' ' + wd : wd; if (line && out.length < n - 1 && g.measureText(t).width > total / n * 1.08) { out.push(line); line = wd; } else line = t; });
+    out.push(line); return out;
+  }
+  /* a strip of sheets with words on it */
+  function wordSheets(cols, rows, land, getText, seed, opt) {
+    const K = mobile ? 96 : 150, cw = land ? Math.round(K * SH / SW) : K, ch = land ? K : Math.round(K * SH / SW), H = rows * ch, fam = '"IBM Plex Sans", system-ui, sans-serif';
+    const src = document.createElement('canvas'), sg = src.getContext('2d'), sw = land ? SH : SW, sh = land ? SW : SH;
+    const lay = () => { const tx = getText(); return Array.isArray(tx) ? tx : breakLines(sg, tx, (opt && opt.lines) || rows, fam); };
+    if (!(opt && opt.fixed)) {          /* drop the sheets the words would leave blank */
+      const ls = lay(), px = H * 0.84 / (ls.length * 1.12); sg.font = '700 ' + px + 'px "IBM Plex Sans Arabic", ' + fam; let mw = 0; ls.forEach((l) => { mw = Math.max(mw, sg.measureText(l).width); });
+      cols = Math.max(1, Math.min(cols, Math.ceil(mw / 0.9 / cw - 0.04)));
+    }
+    const W = cols * cw; src.width = W; src.height = H;
+    const t = canvasTex(W, H, (g) => { sg.clearRect(0, 0, W, H); setWords(sg, W, H, lay(), opt); tiled(g, W, H, cols, rows, seed, src, null, true); });
+    redraw.push(t.paint); return { tex: t.tex, w: cols * sw, h: rows * sh, paint: t.paint };
+  }
+  function words(side, u, y, cols, rows, getText, story, opt) {
+    const ws = wordSheets(cols, rows, true, getText, Math.round(u * 31 + y * 17) + 5, opt), g = onWall(side, u, y, (opt && opt.depth) || 0); g.rotation.z = (opt && opt.tilt) || 0;
+    under(g, ws.w, ws.h); const p = plane(ws.w, ws.h, flat(0xffffff, { map: ws.tex, transparent: true, alphaTest: 0.02 }), 0, 0, 0, 0, g);
+    if (story != null && byId[story] != null) { p.userData.story = byId[story]; clickable.push(p); } return g;
+  }
+  /* a colour print the size it left the printer, held by tape */
+  function print(side, u, y, wM, story, opt) {
+    const j = byId[story]; if (j == null) return; const st = stories[j], src = (opt && opt.img) || st.img; if (!src) return;
+    const r = rnd(j * 97 + Math.round(u * 13) + 3), g = onWall(side, u, y, (opt && opt.depth) || 1); g.rotation.z = opt && opt.tilt != null ? opt.tilt : (r() - 0.5) * 0.075;
+    const tex = new THREE.Texture(); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const im = pic(src, () => {
+      tex.image = im; tex.needsUpdate = true; const hM = wM * im.naturalHeight / im.naturalWidth, b = 0.02;
+      under(g, wM + 2 * b, hM + 2 * b); plane(wM + 2 * b, hM + 2 * b, flat(0xFBFAF4), 0, 0, 0, 0, g);
+      const p = plane(wM, hM, flat(0xffffff, { map: tex }), 0, 0, 0.003, 0, g); p.userData.story = j; clickable.push(p);
+      const tx = wM / 2 + b, ty = hM / 2 + b;
+      if (r() > 0.35) { tape(g, -tx + 0.03, ty - 0.02, 0.8 + (r() - 0.5) * 0.3); tape(g, tx - 0.03, ty - 0.02, -0.8 + (r() - 0.5) * 0.3); if (r() > 0.5) tape(g, tx - 0.03, -ty + 0.02, 0.75); }
+      else { tape(g, (r() - 0.5) * wM * 0.3, ty, (r() - 0.5) * 0.2, 0.2); tape(g, (r() - 0.5) * wM * 0.3, -ty, (r() - 0.5) * 0.2, 0.17); }
+    });
+  }
+
+  /* the big ones */
+  const BIG = [];
+  function giant(side, u, story, opt) {
+    const j = byId[story]; if (j == null) return; const st = stories[j]; if (!st.img) return;
+    const cols = 7, rows = opt.rows || 9, w = cols * SW, h = rows * SH, y0 = 0.3, gap = opt.gap, K = mobile ? 84 : 128, cw = K, ch = Math.round(K * SH / SW), W = cols * cw, H = rows * ch;
+    const g = onWall(side, u, y0 + h / 2, 0); g.rotation.z = opt.tilt || 0; let ink = null;
+    const t = canvasTex(W, H, (c) => { if (ink) tiled(c, W, H, cols, rows, 31 + j * 7, ink, (x, y) => y === gap.row && x >= gap.c0 && x <= gap.c1); });
+    pic(st.img, () => { const im = pics[st.img].img; ink = opt.line ? lineprint(im, W, H, opt.crop) : halftone(im, W, H, opt.crop, opt.curve); t.paint(); });
+    under(g, w, h);
+    const body = plane(w, h, flat(0xffffff, { map: t.tex, transparent: true, alphaTest: 0.02 }), 0, 0, 0, 0, g);
+    const n = gap.c1 - gap.c0 + 1, gw = n * SW, gx = -w / 2 + (gap.c0 + gap.c1 + 1) / 2 * SW, gy = h / 2 - (gap.row + 0.5) * SH;
+    /* the bare patch where the strip goes: brushed paste and a marked outline */
+    const ht = canvasTex(64 * n, 90, (c, cw2, ch2) => {
+      const r = rnd(j + 9); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineCap = 'round';
+      for (let k = 0; k < 26; k++) { c.lineWidth = 5 + r() * 9; c.globalAlpha = 0.25 + r() * 0.4; const yy = 6 + r() * (ch2 - 12), xx = r() * cw2 * 0.8; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + 30 + r() * cw2 * 0.4, yy + (r() - 0.5) * 12); c.stroke(); }
+      c.globalAlpha = 1; c.strokeStyle = '#00AEAC'; c.lineWidth = 3; c.setLineDash([9, 7]); c.strokeRect(3, 3, cw2 - 6, ch2 - 6); c.setLineDash([]);
+    });
+    const hole = plane(gw, SH, flat(0xffffff, { map: ht.tex, transparent: true, depthWrite: false }), gx, gy, 0.003, 0, g);
+    const ws = wordSheets(n, 1, false, () => opt.words(st), 77 + j, { lines: opt.lines || 2, center: !opt.line, fixed: true });
+    const strip = plane(ws.w, ws.h, flat(0xffffff, { map: ws.tex, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide }), 0, 0, 0, 0, g);
+    const b = { j, id: st.id, g, strip, hole, pasted: false, anim: 0, spot: standAt(side, u + (opt.spotShift || 0), 3.5),
+      from: { x: gx + (opt.lay || 0.25), y: -h / 2 - y0 + 0.09, z: 0.36, rx: -1.22, rz: opt.layTilt == null ? 0.16 : opt.layTilt }, to: { x: gx, y: gy, z: 0.006, rx: 0, rz: opt.crook == null ? 0.013 : opt.crook } };
+    [body, hole, strip].forEach((m) => { m.userData.big = BIG.length; clickable.push(m); }); BIG.push(b); return b;
+  }
+  function poseStrip(b, k) {
+    const e = k * k * (3 - 2 * k), A = b.from, B = b.to, lift = Math.sin(Math.PI * k);
+    b.strip.position.set(A.x + (B.x - A.x) * e, A.y + (B.y - A.y) * e + lift * 0.12, A.z + (B.z - A.z) * e + lift * 0.55);
+    b.strip.rotation.set(A.rx + (B.rx - A.rx) * e, 0, A.rz + (B.rz - A.rz) * e);
+  }
+  function syncWall() {
+    const done = (o.pasted && o.pasted()) || [];
+    BIG.forEach((b) => { b.pasted = done.indexOf(b.id) > -1; b.anim = 0; b.hole.visible = !b.pasted; poseStrip(b, b.pasted ? 1 : 0); });
+    drawNote((o.note && o.note()) || '');
+  }
+
+  const SERIES = (st) => [st.nameAr || '', st.name || ''].filter(Boolean);
+  const LINE = (st) => st.text;
+  /* far wall, facing the doors */
+  giant('e', -5.55, 'Df97b_OGepu', { gap: { row: 6, c0: 2, c1: 4 }, words: SERIES, tilt: -0.004 });
+  /* north wall, past the first screen: the one the visitor sees from the doors */
+  giant('n', 0.9, 'DgP9A0BCcC1', { gap: { row: 6, c0: 2, c1: 4 }, words: SERIES, tilt: 0.005, lay: -0.3, layTilt: -0.12 });
+  /* south wall */
+  giant('s', 3.6, 'DgzW84jDhFZ', { gap: { row: 6, c0: 2, c1: 4 }, words: SERIES, tilt: -0.006, crook: -0.02, curve: 1.7 });
+  giant('s', -3.75, 'DgCYdZMmIjK', { gap: { row: 6, c0: 1, c1: 5 }, words: LINE, line: true, rows: 8, crop: [0.03, 0.045, 0.97, 0.9], lines: 2, tilt: 0.004, lay: 0.1, spotShift: -0.4 });
+
+  /* the name of the Friday series, beside two of its portraits */
+  const SER = (o.series && o.series()) || null;
+  if (SER) {
+    words('n', 2.62, 3.5, 2, 2, () => [SER.ar, SER.en], 'DgP9A0BCcC1', { tilt: -0.012, center: true, fixed: true });
+    words('s', 1.75, 3.5, 2, 2, () => [SER.ar, SER.en], 'DgzW84jDhFZ', { tilt: 0.01, center: true, fixed: true });
+  }
+  /* north wall, by the doors */
+  print('n', -9.75, 1.95, 0.72, 'DgHlWgPDaLh', { tilt: -0.03 });
+  words('n', -8.78, 3.1, 3, 1, () => ['The trees hold', 'a piece of home.'], 'DgHlWgPDaLh', { tilt: 0.014 });
+  /* north wall, between the first screen and the portrait */
+  print('n', -4.2, 1.72, 0.74, 'DgaMuwGNiye', { tilt: 0.028 });
+  words('n', -2.9, 2.72, 4, 1, () => ['Taybeh is still here.'], 'DgaMuwGNiye', { tilt: -0.016 });
+  print('n', -3.22, 1.5, 0.64, 'DgVURu7DTiq', { tilt: -0.045, depth: 2 });
+  print('n', -2.28, 1.58, 0.7, 'Dg4gbhujz0u', { tilt: 0.02 });
+  words('n', -1.05, 3.3, 3, 2, () => ['Shamouti oranges', 'from this region', 'were exported', 'to Europe.'], 'Dg4gbhujz0u', { tilt: 0.01 });
+  print('n', -1.2, 1.7, 0.66, 'Df1j096iKFI', { tilt: -0.02, depth: 2 });
+  /* south wall, toward the last screen */
+  words('s', 7.1, 3.2, 5, 1, () => ['There is a kind of harm', 'that doesn’t make the news.'], 'DgroiWoAWuI', { tilt: 0.008 });
+  print('s', 7.95, 1.9, 0.76, 'DgroiWoAWuI', { tilt: 0.02 });
+  print('s', 7.1, 1.82, 0.76, 'DgroiWoAWuI', { img: (stories[byId.DgroiWoAWuI] || {}).img2, tilt: -0.03, depth: 2 });
+  print('s', 6.25, 1.93, 0.76, 'DgroiWoAWuI', { img: (stories[byId.DgroiWoAWuI] || {}).img3, tilt: 0.012 });
+  /* door wall */
+  print('w', -4.9, 1.9, 0.74, 'DgnVyofDjWd', { tilt: 0.02 });
+  words('w', -3.2, 2.5, 3, 2, () => ['A child’s education', 'should never be', 'a tool of control.'], 'DgnVyofDjWd', { tilt: -0.012 });
+  print('w', 3.4, 2.0, 0.86, 'DgfCC0ACBE-', { tilt: -0.02 });
+
+  /* what the team left behind: a ladder, the paste bucket, spare sheets */
+  const alu = mat(0xB9BEC6, { metalness: 0.5, roughness: 0.45 });
+  function ladder(x, z, ry) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+    [-0.25, 0.25].forEach((sx) => { box(0.045, 1.78, 0.03, alu, sx, 0.86, 0.29, g).rotation.x = -0.31; box(0.03, 1.78, 0.03, alu, sx, 0.86, -0.29, g).rotation.x = 0.31; });
+    for (let k = 0; k < 4; k++) { const yy = 0.3 + k * 0.38; box(0.5, 0.03, 0.13, alu, 0, yy, 0.29 + (0.86 - yy) * 0.32, g); }
+    box(0.58, 0.04, 0.22, mat(0xE2A21A, { roughness: 0.6 }), 0, 1.72, 0, g); obstacles.push({ x, z, r: 0.62 });
+  }
+  function bucket(x, z) {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.115, 0.26, 18), mat(0xDfe3E8, { roughness: 0.5 })); b.position.set(x, 0.13, z); b.castShadow = true; scene.add(b);
+    const top = new THREE.Mesh(new THREE.CircleGeometry(0.14, 18), flat(0xF7F5EC)); top.rotation.x = -Math.PI / 2; top.position.set(x, 0.24, z); scene.add(top);
+    const br = box(0.03, 0.03, 0.42, mat(0x9C6B3F), x + 0.03, 0.275, z + 0.05); br.rotation.y = 0.6; const hd = box(0.16, 0.035, 0.06, mat(0x2B2B33), x - 0.085, 0.275, z - 0.12); hd.rotation.y = 0.6;
+    obstacles.push({ x, z, r: 0.4 });
+  }
+  function sheets(x, z, ry, n) { for (let k = 0; k < (n || 3); k++) { const s = box(SW, 0.012, SH, mat(0xFBFAF4, { roughness: 1 }), x + k * 0.012, 0.008 + k * 0.012, z + k * 0.01); s.rotation.y = ry + k * 0.13; s.castShadow = false; } }
+  ladder(2.2, 6.55, 0.2); bucket(4.9, 6.85); sheets(2.3, 6.9, 0.3, 4); sheets(2.4, -6.95, -0.2, 3); sheets(-5.3, 6.95, 0.5, 2); sheets(12.9, -6.3, 1.2, 3);
+  /* one of the team is still pasting */
+  const paster = person(Object.assign({ top: TEAL, bottom: 0x0B2A52, sleeve: 'short', guide: true, h: 0.96 }, GUIDE[3])); paster.g.position.set(5.2, 0, 6.93); paster.g.rotation.y = 0.1; obstacles.push({ x: 5.2, z: 6.93, r: 0.5 });
+
+  /* the printer the walls came out of, still switched on: the visitor prints a sheet of their own */
+  const PRN = { x: 8.25, z: HALL.z0 + 0.42 };
+  box(1.5, 0.04, 0.66, whiteM, PRN.x, 0.74, PRN.z); [[-0.68, -0.27], [0.68, -0.27], [-0.68, 0.27], [0.68, 0.27]].forEach((l) => box(0.04, 0.72, 0.04, alu, PRN.x + l[0], 0.36, PRN.z + l[1]));
+  const prBody = box(0.56, 0.3, 0.46, mat(0xD3D8DE, { roughness: 0.55 }), PRN.x - 0.3, 0.91, PRN.z); box(0.56, 0.05, 0.46, mat(0x39424F, { roughness: 0.5 }), PRN.x - 0.3, 1.085, PRN.z).castShadow = false;
+  box(0.36, 0.012, 0.2, mat(0x39424F), PRN.x - 0.3, 0.845, PRN.z + 0.31).castShadow = false; box(0.3, 0.01, 0.26, mat(0xFBFAF4), PRN.x - 0.3, 0.857, PRN.z + 0.3).castShadow = false;
+  const led = box(0.03, 0.012, 0.012, flat(0x00AEAC), PRN.x - 0.08, 1.0, PRN.z + 0.235); led.castShadow = false;
+  box(0.3, 0.11, 0.21, mat(0xFBFAF4, { roughness: 1 }), PRN.x + 0.38, 0.815, PRN.z - 0.03).rotation.y = 0.2; box(0.3, 0.05, 0.21, mat(0xF2EFE4, { roughness: 1 }), PRN.x + 0.4, 0.895, PRN.z).rotation.y = -0.1;
+  obstacles.push({ x: PRN.x - 0.4, z: PRN.z, r: 0.75 }, { x: PRN.x + 0.4, z: PRN.z, r: 0.75 });
+  const ask = words('n', PRN.x + 0.05, 3.05, 3, 1, () => o.labels().noteAsk || '', null, { tilt: -0.008, lines: 2, fixed: true });
+  const NW = 2 * SW, NH = 2 * SH, noteG = onWall('n', PRN.x, 1.98, 1); noteG.rotation.z = 0.012; let noteText = '';
+  const noteSrc = document.createElement('canvas'); noteSrc.width = 512; noteSrc.height = Math.round(512 * NH / NW);
+  const noteT = canvasTex(noteSrc.width, noteSrc.height, (g, w, h) => {
+    if (!noteText) { g.strokeStyle = '#00AEAC'; g.lineWidth = 5; g.setLineDash([16, 12]); g.strokeRect(8, 8, w - 16, h - 16); g.setLineDash([]); return; }
+    const sg = noteSrc.getContext('2d'); sg.clearRect(0, 0, w, h); const fam = '"IBM Plex Sans", system-ui, sans-serif';
+    let best = [noteText], bp = 0;          /* the split into lines that lets the letters be largest */
+    for (let n = 1; n <= 8; n++) { const ls = breakLines(sg, noteText, n, fam); sg.font = '700 100px "IBM Plex Sans Arabic", ' + fam; let mw = 1; ls.forEach((l) => { mw = Math.max(mw, sg.measureText(l).width); }); const p = Math.min(h * 0.84 / (ls.length * 1.12), (w * 0.9) / mw * 100) / (1 + 0.12 * ls.length); if (p > bp) { bp = p; best = ls; } }
+    setWords(sg, w, h, best); tiled(g, w, h, 2, 2, 404, noteSrc, null, true);
+  }); redraw.push(noteT.paint);
+  const noteM = plane(NW, NH, flat(0xffffff, { map: noteT.tex, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide }), 0, 0, 0.004, 0, noteG);
+  [prBody, noteM].forEach((m) => { m.userData.printer = 1; clickable.push(m); }); ask.children.forEach((m) => { m.userData.printer = 1; clickable.push(m); });
+  const noteSpot = { x: PRN.x + 0.1, z: HALL.z0 + 3.1, yaw: 0.03 }; let noteAnim = 0;
+  function drawNote(tx) { noteText = String(tx || '').trim(); noteT.paint(); noteAnim = 0; noteM.position.set(0, 0, 0.004); noteM.rotation.set(0, 0, 0); }
+  function setNote(tx, animate) { drawNote(tx); if (animate && noteText) noteAnim = 0.0001; }
+  /* the new sheet comes out of the printer, then goes up on the wall */
+  function stepNote(dt) {
+    if (!noteAnim) return; noteAnim = Math.min(1, noteAnim + dt / 2.3); const k = noteAnim;
+    const A = { x: -0.3, y: 0.87 - 1.98, z: 0.72 }, out = Math.min(1, k / 0.45), up = Math.max(0, (k - 0.45) / 0.55), e = up * up * (3 - 2 * up);
+    noteM.position.set(A.x * (1 - e), A.y * (1 - e) + Math.sin(Math.PI * up) * 0.1, (A.z + out * 0.3) * (1 - e) + 0.004 * e + Math.sin(Math.PI * up) * 0.4);
+    noteM.rotation.set(-Math.PI / 2 * (1 - e), 0, 0); const s = 0.42 + 0.58 * e; noteM.scale.set(s, s, 1);
+    if (k >= 1) { noteAnim = 0; noteM.scale.set(1, 1, 1); if (o.onNotePasted) o.onNotePasted(); }
+  }
 
   /* standing tables where people talk, and plants */
-  const TABLES = [[3.0, 3.9], [0.4, -4.2]];
+  const TABLES = [[6.6, 3.4], [-2.4, -4.5]];
   TABLES.forEach((p) => {
     const top = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 24), whiteM); top.position.set(p[0], 1.08, p[1]); top.castShadow = true; scene.add(top);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.06, 10), mat(0x9AA3AF, { metalness: 0.5, roughness: 0.4 })); post.position.set(p[0], 0.53, p[1]); scene.add(post);
@@ -335,29 +555,29 @@ function create(o) {
     [[0.12, 0.1], [-0.15, -0.05]].forEach((c) => { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.028, 0.09, 10), mat(0xF7F3EA)); cup.position.set(p[0] + c[0], 1.145, p[1] + c[1]); scene.add(cup); });
     obstacles.push({ x: p[0], z: p[1], r: 0.6 });
   });
-  [[-13.2, -6.7], [-13.2, 6.7], [13.2, 6.7], [8.4, -6.8], [-3.6, 6.8]].forEach((p) => {
+  [[-13.2, -6.7], [-13.2, 6.7], [13.2, 6.7]].forEach((p) => {
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.5, 16), mat(0xC8734A)); pot.position.set(p[0], 0.25, p[1]); pot.castShadow = true; scene.add(pot);
     const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.1, 8), mat(0x5B4A36)); tr.position.set(p[0], 1.05, p[1]); scene.add(tr);
     [[0, 1.85, 0, 0.5], [0.25, 1.6, 0.1, 0.33], [-0.22, 1.65, -0.12, 0.3]].forEach((b) => { const l = new THREE.Mesh(new THREE.SphereGeometry(b[3], 14, 10), mat(0x7FA677)); l.position.set(p[0] + b[0], b[1], p[1] + b[2]); l.castShadow = true; scene.add(l); });
     obstacles.push({ x: p[0], z: p[1], r: 0.55 });
   });
 
-  /* ---------- attendees ---------- */
+  /* ---------- attendees: the visitors, a European crowd ---------- */
   const LOOKS = [
     { skin: SKIN[1], hair: HAIRC[1], style: 'short', top: 0xDDE5EE, bottom: 0x39465A },
-    { skin: SKIN[2], style: 'hijab', scarf: 0xC9B8E0, top: 0x5B6E8C, bottom: 0x4A5A75, dress: true },
+    { skin: SKIN[0], hair: 0xC9A66B, style: 'long', top: 0x5B6E8C, bottom: 0x4A5A75, dress: true },
     { skin: SKIN[0], hair: HAIRC[2], style: 'long', top: 0xD9A441, bottom: 0x3D5A80, sleeve: 'short' },
     { skin: SKIN[3], hair: HAIRC[4], style: 'short', top: 0x6B705C, bottom: 0x33363D },
-    { skin: SKIN[1], style: 'hijab', scarf: 0xF2E8DC, top: 0xB5838D, bottom: 0x4A4E69 },
+    { skin: SKIN[0], hair: 0x9A4F2B, style: 'bun', top: 0xB5838D, bottom: 0x4A4E69 },
     { skin: SKIN[2], hair: HAIRC[0], style: 'bun', top: 0x84A59D, bottom: 0x2F3E46, dress: true },
     { skin: SKIN[2], hair: HAIRC[0], style: 'short', top: 0xF4ECDD, bottom: 0x264653, neck: 0xF7F7F2 },
     { skin: SKIN[4], hair: HAIRC[3], style: 'short', top: 0x9C6644, bottom: 0x2B2D42, sleeve: 'short' },
     { skin: SKIN[0], hair: HAIRC[2], style: 'long', top: 0xE5989B, bottom: 0x355070 },
     { skin: SKIN[3], hair: HAIRC[0], style: 'bald', top: 0x457B9D, bottom: 0x1D3557 },
-    { skin: SKIN[1], style: 'hijab', scarf: 0x2F3E46, top: 0xE9C46A, bottom: 0x5B4A36, dress: true }
+    { skin: SKIN[1], hair: HAIRC[4], style: 'long', top: 0xE9C46A, bottom: 0x5B4A36, dress: true }
   ];
-  const WAY = [[-8.5, -3.3], [-9, -1], [-2.6, 1.2], [1.6, 1.4], [3.4, -1.4], [7.4, -3.2], [8.2, 1.3], [11.8, 3.2], [0, -1.6], [5.6, 1.4], [-5.5, 0.8], [9.4, -0.6], [-0.5, -5.4], [-6.5, 5.2], [5, 5.3], [-3.3, -5.6], [2.4, 5.6], [7.4, 5.6]];
-  const FREE = WAY.filter((w) => ST.every((s) => Math.hypot(s.spot[0] - w[0], s.spot[1] - w[1]) > 2.5 && Math.hypot(s.guide[0] - w[0], s.guide[1] - w[1]) > 1.5) && TABLES.every((t) => Math.hypot(t[0] - w[0], t[1] - w[1]) > 1.6));
+  const WAY = [[-8.5, -3.3], [-9, -1], [-2.6, 1.2], [1.6, 1.4], [3.4, -1.4], [7.4, -3.2], [8.2, 1.3], [11.8, 3.2], [0, -1.6], [5.6, 1.4], [-5.5, 0.8], [9.4, -0.6], [-0.5, -5.4], [-6.5, 5.2], [5, 5.3], [-3.3, -5.6], [2.4, 5.6], [7.4, 5.6], [7.0, 5.0], [-1.4, -5.0], [-9.2, -5.2]];
+  const FREE = WAY.filter((w) => ST.every((s) => Math.hypot(s.spot[0] - w[0], s.spot[1] - w[1]) > 2.5 && Math.hypot(s.guide[0] - w[0], s.guide[1] - w[1]) > 1.5) && TABLES.every((t) => Math.hypot(t[0] - w[0], t[1] - w[1]) > 1.6) && BIG.every((b) => Math.hypot(b.spot.x - w[0], b.spot.z - w[1]) > 2.3) && Math.hypot(noteSpot.x - w[0], noteSpot.z - w[1]) > 2);
   const NPC = LOOKS.slice(0, 6).map((c, j) => { const p = person(Object.assign({ h: 0.93 + (j * 37 % 9) / 100 }, c)); const w = FREE[(j * 3 + 1) % FREE.length]; p.g.position.set(w[0], 0, w[1]); p.to = null; p.wait = Math.random() * 5; p.speed = 0.7 + Math.random() * 0.3; return p; });
   /* people standing at the tables, talking */
   const TALK = [];
@@ -367,7 +587,8 @@ function create(o) {
   });
   function lookTarget(x, z) {
     let best = null, bd = 1e9; ST.forEach((s) => { if (!s.screen) return; const d = Math.hypot(s.screen[0] - x, s.screen[1] - z); if (d < bd) { bd = d; best = s.screen; } });
-    WIN.forEach((w) => { const d = Math.hypot(w[0] - x, w[1] - z); if (d < bd) { bd = d; best = [w[0], w[1]]; } }); return best;
+    WIN.forEach((w) => { const d = Math.hypot(w[0] - x, w[1] - z); if (d < bd) { bd = d; best = [w[0], w[1]]; } });
+    BIG.forEach((b) => { const d = Math.hypot(b.spot.x - x, b.spot.z - z); if (d < 3 && d < bd) { bd = d; best = [b.spot.x - Math.sin(b.spot.yaw) * 4, b.spot.z - Math.cos(b.spot.yaw) * 4]; } }); return best;
   }
   function stepNpc(p, dt) {
     if (p.to) {
@@ -384,13 +605,16 @@ function create(o) {
 
   /* ---------- the visitor ---------- */
   const me = { x: ST[0].spot[0], z: ST[0].spot[1], yaw: ST[0].yaw, pitch: -0.02, target: null, going: null, turnTo: null, bob: 0, dist: 0 };
-  const keys = {}; let active = false, paused = false, running = true, near = -2, impulse = 0;
+  const keys = {}; let active = false, paused = false, running = true, near = -2, impulse = 0, wallNear = -1;
   function resolve(p) {
     p.x = Math.max(HALL.x0 + 0.7, Math.min(HALL.x1 - 0.7, p.x)); p.z = Math.max(HALL.z0 + 0.7, Math.min(HALL.z1 - 0.7, p.z));
     for (let i = 0; i < obstacles.length; i++) { const c = obstacles[i], dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < c.r) { const k = c.r / (d || 0.001); p.x = c.x + dx * k; p.z = c.z + dz * k; } }
   }
   function goTo(i, open) { const s = ST[i]; if (!s) return; active = true; me.target = { x: s.spot[0], z: s.spot[1] }; me.going = { i, open: !!open }; me.turnTo = null; mark.visible = false; }
 
+  function walkTo(p, cb) { active = true; me.target = { x: p.x, z: p.z }; me.going = { yaw: p.yaw, cb, stuck: 0 }; me.turnTo = null; mark.visible = false; }
+  function actBig(i) { const b = BIG[i]; if (!b || b.anim) return; if (b.pasted) { if (o.onStory) o.onStory(b.j); return; } walkTo(b.spot, () => { if (!b.pasted && !b.anim) { b.anim = 0.0001; if (o.onPasteStart) o.onPasteStart(b.j); } }); }
+  function actPrinter() { walkTo(noteSpot, () => { if (o.onPrinter) o.onPrinter(); }); }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let drag = null;
   o.canvas.addEventListener('pointerdown', (e) => { if (!active || paused) return; drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false }; try { o.canvas.setPointerCapture(e.pointerId); } catch (err) {} });
@@ -403,6 +627,8 @@ function create(o) {
     if (!drag) return; const d = drag; drag = null; if (d.moved || performance.now() - d.t > 600 || paused) return;
     const r = o.canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(clickable, false)[0];
+    if (hit && hit.object.userData.big != null) return actBig(hit.object.userData.big);
+    if (hit && hit.object.userData.printer) return actPrinter();
     if (hit && hit.object.userData.story != null) { if (o.onStory) o.onStory(hit.object.userData.story); return; }
     if (hit) return goTo(hit.object.userData.station, !!ST[hit.object.userData.station].screen || !!ST[hit.object.userData.station].desk);
     const f = ray.intersectObject(floor, false)[0];
@@ -433,7 +659,7 @@ function create(o) {
         p.x += (-Math.sin(me.yaw) * f + Math.cos(me.yaw) * s) * sp; p.z += (-Math.cos(me.yaw) * f - Math.sin(me.yaw) * s) * sp;
       } else if (me.target) {
         const dx = me.target.x - me.x, dz = me.target.z - me.z, d = Math.hypot(dx, dz);
-        if (d < 0.08) { me.target = null; mark.visible = false; if (me.going) me.turnTo = ST[me.going.i].yaw; }
+        if (d < 0.08) { me.target = null; mark.visible = false; if (me.going) me.turnTo = me.going.yaw != null ? me.going.yaw : ST[me.going.i].yaw; }
         else {
           const sp = Math.min(d, (d > 1.2 ? 4.6 : 2.2 + d * 2) * dt); p.x += dx / d * sp; p.z += dz / d * sp;
           if (!drag) { let dy = Math.atan2(-dx, -dz) - me.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (d > 1) me.yaw += dy * Math.min(1, dt * 3.2); }
@@ -441,9 +667,10 @@ function create(o) {
       }
       resolve(p); moving = Math.hypot(p.x - me.x, p.z - me.z); me.x = p.x; me.z = p.z;
       if (me.target && moving < 0.0005 && !me.going) { me.target = null; mark.visible = false; }      /* blocked by something */
+      if (me.target && me.going && me.going.cb && moving < 0.0005) { me.going.stuck += dt; if (me.going.stuck > 0.8) { me.target = null; me.turnTo = me.going.yaw; } }
       if (me.turnTo != null) {
         let dy = me.turnTo - me.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); me.yaw += dy * Math.min(1, dt * 5); me.pitch += (0.02 - me.pitch) * Math.min(1, dt * 5);
-        if (Math.abs(dy) < 0.03) { me.turnTo = null; const g = me.going; me.going = null; if (g) o.onArrive(g.i, g.open); }
+        if (Math.abs(dy) < 0.03) { me.turnTo = null; const g = me.going; me.going = null; if (g) { if (g.cb) g.cb(); else o.onArrive(g.i, g.open); } }
       }
       if (moving > 0.001) { me.bob += moving * 2.6; me.dist += moving; if (me.dist > 0.78) { me.dist = 0; o.onStep(); } }
     }
@@ -465,6 +692,16 @@ function create(o) {
     TALK.forEach((p) => { walkPose(p, 0, dt); const k = Math.max(0, Math.sin(T * 0.7 + p.ph)); p.armR.rotation.x = -k * (0.7 + Math.sin(T * 5 + p.ph) * 0.18); p.armL.rotation.x = -Math.max(0, Math.sin(T * 0.5 + p.ph + 2)) * 0.35; });
     ST.forEach((s, i) => { if (s.ring) { const k = 1 + Math.sin(T * 2 + i) * 0.035; s.ring.scale.set(k, k, 1); s.ring.material.opacity = i === near ? 1 : 0.55; s.cone.material.opacity = i === near ? 0.12 : 0.05; } });
     if (mark.visible) { const k = 1 + Math.sin(T * 7) * 0.12; mark.scale.set(k, k, 1); }
+    /* the walls: strips going up, the gaps that wait for one, the printer, the one still pasting */
+    let wn = -1, wd = 2.4;
+    BIG.forEach((b, i) => {
+      if (b.anim) { b.anim = Math.min(1, b.anim + dt / 1.15); poseStrip(b, b.anim); if (b.anim >= 1) { b.anim = 0; b.pasted = true; b.hole.visible = false; if (o.onPaste) o.onPaste(b.j); } }
+      if (!b.pasted) { b.hole.material.opacity = 0.62 + Math.sin(T * 3 + i) * 0.3; const d = Math.hypot(b.spot.x - me.x, b.spot.z - me.z); if (active && d < wd) { wd = d; wn = i; } }
+    });
+    const pd = Math.hypot(noteSpot.x - me.x, noteSpot.z - me.z); if (active && pd < 2.1 && pd < wd) wn = 99;
+    if (wn !== wallNear) { wallNear = wn; if (o.onWallNear) o.onWallNear(wn < 0 ? -1 : wn === 99 ? -2 : BIG[wn].j, wn >= 0 && wn < 99 && !BIG[wn].pasted); }
+    stepNote(dt); led.visible = noteAnim ? Math.sin(T * 30) > 0 : Math.sin(T * 2.2) > -0.6;
+    walkPose(paster, 0, dt); paster.armR.rotation.x = -(2.15 + Math.sin(T * 2.1) * 0.42); paster.armR.rotation.z = paster.armR.userData.rest + Math.sin(T * 1.05) * 0.16; paster.armL.rotation.x = -0.35;
 
     /* the guide's speech bubble follows the guide on screen */
     if (o.bubble) {
@@ -474,19 +711,22 @@ function create(o) {
     }
     renderer.render(scene, camera);
   }
-  frame();
+  syncWall(); frame();
   const refresh = () => { redraw.forEach((f) => f()); };
   logo.onload = () => { logoOk = true; refresh(); }; if (o.logo) logo.src = o.logo;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { refresh(); setTimeout(refresh, 1200); });
 
   return {
-    goTo, refresh, resize,
+    goTo, refresh, resize, walkTo, setNote, sync: syncWall,
+    teleport(x, z, yaw, pitch) { me.x = x; me.z = z; if (yaw != null) me.yaw = yaw; if (pitch != null) me.pitch = pitch; me.target = null; me.going = null; me.turnTo = null; },
+    act() { if (wallNear === 99) actPrinter(); else if (wallNear >= 0) actBig(wallNear); return wallNear >= 0; },
+    wall() { return BIG.map((b) => ({ id: b.id, pasted: b.pasted, spot: b.spot })); }, notePlace() { return noteSpot; },
     enter() { active = true; },
-    reset() { active = false; paused = false; me.x = ST[0].spot[0]; me.z = ST[0].spot[1]; me.yaw = ST[0].yaw; me.pitch = -0.02; me.target = null; me.going = null; me.turnTo = null; near = -2; },
+    reset() { active = false; paused = false; me.x = ST[0].spot[0]; me.z = ST[0].spot[1]; me.yaw = ST[0].yaw; me.pitch = -0.02; me.target = null; me.going = null; me.turnTo = null; near = -2; wallNear = -1; syncWall(); },
     setPaused(v) { paused = !!v; for (const k in keys) keys[k] = false; drag = null; },
     setRunning(v) { running = !!v; if (running) clock.getDelta(); },
     near() { return near; },
-    debug() { return { x: +me.x.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2), near, active, paused, free: FREE.length }; }
+    debug() { return { x: +me.x.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2), near, active, paused, free: FREE.length, wallNear }; }
   };
 }
 
