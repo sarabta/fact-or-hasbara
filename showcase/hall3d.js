@@ -205,6 +205,80 @@ function create(o) {
     if (speed <= 0.05) { p.torso.scale.y = 1 + Math.sin(p.t) * 0.01; p.g.rotation.z = Math.sin(p.t * 0.5) * 0.012; } else p.g.rotation.z = 0;
   }
 
+  /* ---------- what a screen plays while nobody is using it: a few seconds of its own piece ----------
+     Every word and number comes from the piece (tastes.js). x, y, w, h is the panel; T is seconds. */
+  const SCREENS = [];
+  function rr(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+  const num = (v) => Math.round(v).toLocaleString('en-US'), two = (v) => (v < 10 ? '0' : '') + v, hhmm = (m) => two(Math.floor(m / 60)) + ':' + two(Math.round(m % 60));
+  const ease = (k) => k * k * (3 - 2 * k);
+  const LOOP = {
+    /* one statement from the quiz; the two answers take turns lighting up, and neither is given away */
+    foh(g, d, x, y, w, h, T, room, R) {
+      const k = Math.floor(T / 7) % d.rounds.length, ph = T % 7, sx = R ? x + w - 54 : x + 54;
+      g.fillStyle = '#FFFFFF'; rr(g, x + 26, y + 26, w - 52, h - 162, 18); g.fill();
+      g.fillStyle = room.accent; g.font = '700 120px Georgia, serif'; g.fillText(R ? '”' : '“', sx, y + 30);
+      g.fillStyle = '#002856'; font(g, 30, 600); g.globalAlpha = Math.min(1, ph / 0.5); wrap(g, d.rounds[k].statement, sx, y + 124, w - 108, 41, 5); g.globalAlpha = 1;
+      const bw = (w - 52 - 18) / 2, by = y + h - 112, lit = Math.floor(ph / 0.9) % 2;
+      [d.fact, d.hasbara].forEach((label, j) => {
+        const bx = R ? x + w - 26 - bw - j * (bw + 18) : x + 26 + j * (bw + 18);
+        g.fillStyle = j === lit ? '#002856' : '#FFFFFF'; rr(g, bx, by, bw, 84, 42); g.fill(); g.strokeStyle = '#002856'; g.lineWidth = 3; g.stroke();
+        g.fillStyle = j === lit ? '#FFFFFF' : '#002856'; font(g, 34, 700); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label + '?', bx + bw / 2, by + 44, bw - 30); g.textAlign = 'start'; g.textBaseline = 'top';
+      });
+    },
+    /* a post goes up, then its reach falls, with the piece's own figures */
+    so(g, d, x, y, w, h, T, room, R) {
+      const k = Math.floor(T / 9) % d.posts.length, p = d.posts[k], ph = T % 9, e = ph < 2.4 ? 0 : ease(Math.min(1, (ph - 2.4) / 4.2)), reach = p.start + (p.target - p.start) * e, sx = R ? x + w - 54 : x + 54;
+      g.fillStyle = '#FFFFFF'; rr(g, x + 26, y + 26, w - 52, 250, 18); g.fill();
+      g.fillStyle = room.accent; g.beginPath(); g.arc(R ? x + w - 78 : x + 78, y + 76, 24, 0, 7); g.fill();
+      g.fillStyle = '#00807E'; font(g, 24, 700); g.textBaseline = 'middle'; g.fillText(d.live, R ? x + w - 116 : x + 116, y + 78, w - 180); g.textBaseline = 'top';
+      g.fillStyle = '#002856'; font(g, 27, 600); wrap(g, p.text, sx, y + 122, w - 108, 37, 4);
+      g.fillStyle = '#5A6577'; font(g, 24, 600); g.fillText(d.simReach, sx, y + 304, w - 250);
+      g.fillStyle = '#002856'; g.font = '700 84px "IBM Plex Sans", system-ui, sans-serif'; g.direction = 'ltr'; g.textAlign = R ? 'right' : 'left'; g.fillText(num(reach), sx, y + 338); g.direction = R ? 'rtl' : 'ltr'; g.textAlign = 'start';
+      if (e > 0.12) { font(g, 24, 700); const cw = g.measureText(d.reduced).width + 36, cx = R ? x + 30 : x + w - 30 - cw; g.fillStyle = room.accent; rr(g, cx, y + 300, cw, 42, 21); g.fill(); g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.reduced, cx + cw / 2, y + 322); g.textAlign = 'start'; g.textBaseline = 'top'; }
+      const bw = w - 60, f = reach / p.start; g.fillStyle = '#FFFFFF'; rr(g, x + 30, y + h - 62, bw, 22, 11); g.fill(); g.fillStyle = room.accent; rr(g, R ? x + 30 + bw * (1 - f) : x + 30, y + h - 62, bw * f, 22, 11); g.fill();
+    },
+    /* the drive from the piece: the car leaves, meets the flying checkpoint at km 14, and the clock keeps running */
+    road(g, d, x, y, w, h, T, room, R) {
+      const ph = T % 11, stop = d.eventKm / d.km, drive = Math.min(1, ph / 3.2), wait = Math.max(0, Math.min(1, (ph - 3.2) / 5.5)), sx = R ? x + w - 34 : x + 34;
+      const mins = d.depart + d.baseMin * stop * ease(drive) + (d.choices[0].min || 45) * wait;
+      g.fillStyle = '#002856'; font(g, 32, 700); g.fillText(d.route, sx, y + 32, w - 236);
+      g.fillStyle = '#5A6577'; font(g, 23, 500); g.fillText(d.purpose, sx, y + 78, w - 236);
+      g.fillStyle = wait > 0 ? '#C8363D' : '#002856'; g.font = '600 50px "IBM Plex Mono", monospace'; g.direction = 'ltr'; g.textAlign = R ? 'left' : 'right'; g.fillText(hhmm(mins), R ? x + 30 : x + w - 30, y + 34); g.direction = R ? 'rtl' : 'ltr'; g.textAlign = 'start';
+      const x0 = x + 50, x1 = x + w - 50, ry = y + 232, at = (f) => R ? x1 - (x1 - x0) * f : x0 + (x1 - x0) * f;
+      g.strokeStyle = '#8D958A'; g.lineWidth = 34; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, ry); g.lineTo(x1, ry); g.stroke();
+      g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.setLineDash([16, 14]); g.lineCap = 'butt'; g.beginPath(); g.moveTo(x0, ry); g.lineTo(x1, ry); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#002856'; [0, 1].forEach((f) => { g.beginPath(); g.arc(at(f), ry, 13, 0, 7); g.fill(); });
+      const cx = at(stop + 0.045); if (drive > 0.75) { g.globalAlpha = Math.min(1, (drive - 0.75) * 4); g.fillStyle = '#C8363D'; g.fillRect(cx - 5, ry - 52, 10, 104); g.fillStyle = '#FFFFFF'; g.fillRect(cx - 5, ry - 30, 10, 18); g.fillRect(cx - 5, ry + 12, 10, 18); g.globalAlpha = 1; }
+      const car = (f, col) => { const c = at(f); g.fillStyle = col; rr(g, c - 21, ry - 12, 42, 24, 7); g.fill(); g.fillStyle = '#DFF3F2'; g.fillRect(c - 9, ry - 8, 18, 16); };
+      if (drive > 0.75) { car(stop - 0.045, '#B8B2A4'); } car((stop - 0.14) * ease(drive), '#002856');
+      g.fillStyle = '#5A6577'; font(g, 21, 600, true); g.textAlign = 'center'; g.fillText('km ' + d.eventKm, cx, ry + 62); g.fillText(d.km + ' km', at(0.92), ry + 34); g.textAlign = 'start';
+      /* before the checkpoint: the plan. After it: what the driver finds. */
+      if (wait > 0) { g.globalAlpha = Math.min(1, wait * 5); g.fillStyle = '#FFFFFF'; rr(g, x + 26, y + 330, w - 52, 122, 16); g.fill(); g.fillStyle = '#C8363D'; g.fillRect(R ? x + w - 34 : x + 26, y + 346, 8, 90); g.fillStyle = '#002856'; font(g, 26, 600); wrap(g, d.eventH, R ? x + w - 52 : x + 52, y + 350, w - 104, 36, 2); g.globalAlpha = 1; }
+      else { g.fillStyle = '#5A6577'; font(g, 23, 500); wrap(g, d.plan, sx, y + 334, w - 68, 33, 4); }
+      g.fillStyle = '#5A6577'; font(g, 19, 500); g.fillText(d.label, sx, y + h - 40, w - 68);
+    },
+    /* two IDs, two homes about 15 km apart, and what stands between them */
+    ids(g, d, x, y, w, h, T, room, R) {
+      const ph = T % 9, who = Math.floor(T / 9) % 2, col = ['#1E4FB8', '#3E8E57'], cw = (w - 52 - 18) / 2;
+      [d.blue, d.green].forEach((c, j) => {
+        const cx = R ? x + w - 26 - cw - j * (cw + 18) : x + 26 + j * (cw + 18), cy = y + 28;
+        g.fillStyle = col[j]; rr(g, cx, cy, cw, 150, 16); g.fill(); if (j === who) { g.strokeStyle = '#002856'; g.lineWidth = 6; g.stroke(); }
+        g.fillStyle = 'rgba(255,255,255,.9)'; rr(g, R ? cx + cw - 70 : cx + 18, cy + 18, 52, 64, 6); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; [0, 1, 2].forEach((l) => g.fillRect(R ? cx + 18 : cx + 84, cy + 24 + l * 20, cw - 104 - l * 22, 9));
+        g.fillStyle = '#FFFFFF'; font(g, 24, 700); g.fillText(c.chip, R ? cx + cw - 18 : cx + 18, cy + 104, cw - 34);
+      });
+      const x0 = x + 96, x1 = x + w - 96, ry = y + 318, at = (f) => R ? x1 - (x1 - x0) * f : x0 + (x1 - x0) * f, mid = at(0.5);
+      g.fillStyle = '#002856'; font(g, 28, 700); g.textAlign = 'center'; g.fillText(d.km, mid, y + 208, w - 80);
+      g.strokeStyle = '#B9B2A2'; g.lineWidth = 6; g.setLineDash([4, 12]); g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, ry); g.lineTo(x1, ry); g.stroke(); g.setLineDash([]);
+      const home = (f, label) => { const c = at(f); g.fillStyle = '#002856'; g.fillRect(c - 22, ry - 18, 44, 36); g.beginPath(); g.moveTo(c - 30, ry - 18); g.lineTo(c, ry - 46); g.lineTo(c + 30, ry - 18); g.closePath(); g.fill(); g.fillStyle = '#FFFFFF'; g.fillRect(c - 7, ry - 2, 14, 20); g.fillStyle = '#5A6577'; font(g, 21, 600); g.fillText(label, c, ry + 34, 170); };
+      home(0, d.you); home(1, d.nour);
+      g.fillStyle = '#5A6577'; g.fillRect(mid - 8, ry - 62, 16, 124); g.fillStyle = '#C8363D'; g.fillRect(mid - 8, ry - 62, 16, 14); font(g, 21, 700); g.fillStyle = '#002856'; g.fillText(d.checkpoint, mid, ry + 76, 220);
+      /* the traveller sets out, is held at the barrier, and goes back */
+      const out = ease(Math.min(1, ph / 3)), back = ease(Math.max(0, Math.min(1, (ph - 6) / 2.6))), f = 0.08 + (0.44 - 0.08) * (out - back);
+      g.fillStyle = col[who]; g.beginPath(); g.arc(at(f), ry - 2, 15, 0, 7); g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.stroke();
+      g.textAlign = 'start'; g.fillStyle = '#5A6577'; font(g, 21, 500); wrap(g, d.done, R ? x + w - 34 : x + 34, y + h - 76, w - 68, 30, 2);
+    }
+  };
+
   /* ---------- the four screens ---------- */
   const guides = [];
   const GUIDE = [
@@ -235,19 +309,24 @@ function create(o) {
       const head = canvasTex(1024, 110, (g, w, h) => { const t = o.text(i); g.fillStyle = room.accent; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; font(g, 58, 700); g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = rtl() ? 'rtl' : 'ltr'; g.fillText(t.num + '  ·  ' + t.title, w / 2, h / 2 + 4, w - 60); }); redraw.push(head.paint);
       plane(3.26, 0.33, flat(0xffffff, { map: head.tex }), 0, 3.2, 0.052, 0, k);
       const scr = canvasTex(1024, 648, (g, w, h) => {
-        const t = o.text(i), R = rtl(), x0 = R ? w - 60 : 60;
-        g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.fillStyle = room.soft; g.fillRect(0, 0, w, 96);
+        const t = o.text(i), R = rtl(), d = o.taste ? o.taste(i) : null, now = o.calm ? 1.2 : performance.now() / 1000 + i * 1.7;
+        const X = (x, bw) => R ? w - x - (bw || 0) : x;             /* mirrors a left-hand x for right-to-left */
+        g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.fillStyle = room.soft; g.fillRect(0, 0, w, 84);
         g.direction = R ? 'rtl' : 'ltr'; g.textAlign = 'start'; g.textBaseline = 'middle';
-        g.fillStyle = room.accent; g.beginPath(); g.arc(R ? w - 70 : 70, 48, 14, 0, 7); g.fill();
-        g.fillStyle = '#002856'; font(g, 34, 600, true); g.fillText(R ? t.num : String(t.num).toUpperCase(), R ? w - 104 : 104, 50);
-        g.textBaseline = 'top'; font(g, 86, 700); const n = wrap(g, t.title, x0, 150, w - 300, 96, 2);
-        g.fillStyle = '#5A6577'; font(g, 36, 500); g.fillText(t.meta, x0, 170 + n * 96);
-        const by = h - 150, bw = 470, bx = R ? w - 60 - bw : 60;
-        g.fillStyle = t.state === 'none' ? '#00AEAC' : '#F0EEE8'; g.beginPath(); if (g.roundRect) g.roundRect(bx, by, bw, 92, 22); else g.rect(bx, by, bw, 92); g.fill();
-        g.fillStyle = '#002856'; font(g, 40, 700); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t.cta, bx + bw / 2, by + 48);
-        const px = R ? 50 : w - 250, py = h - 250;
-        if (t.state === 'done') drawPlus(g, px, py, 200, '#00AEAC'); else if (t.state === 'tried') drawPlus(g, px, py, 200, room.accent + '33', room.accent, 7); else drawPlus(g, px, py, 200, null, '#CFC9BC', 6);
-      }); redraw.push(scr.paint);
+        g.fillStyle = room.accent; g.beginPath(); g.arc(X(64), 42, 13, 0, 7); g.fill();
+        g.fillStyle = '#002856'; font(g, 28, 600, true); g.fillText(t.meta, X(94), 44, w - 220);
+        const px = X(w - 100, 62); if (t.state === 'done') drawPlus(g, px, 11, 62, '#00AEAC'); else if (t.state === 'tried') drawPlus(g, px, 11, 62, room.accent + '33', room.accent, 9); else drawPlus(g, px, 11, 62, null, '#B9B2A2', 8);
+        /* the words: what the piece is, in one sentence, and the way in */
+        g.textBaseline = 'top'; g.fillStyle = '#002856'; font(g, 58, 700); const n = wrap(g, t.title, X(52), 122, 380, 66, 3);
+        g.fillStyle = '#5A6577'; font(g, 25, 500); wrap(g, o.roll(i).text, X(52), 140 + n * 66, 372, 35, 6);
+        const bw = 372, bx = X(52, bw), by = h - 122;
+        g.fillStyle = t.state === 'none' ? '#00AEAC' : '#F0EEE8'; rr(g, bx, by, bw, 84, 20); g.fill();
+        g.fillStyle = '#002856'; font(g, 36, 700); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t.cta, bx + bw / 2, by + 44, bw - 30);
+        /* the picture: a few seconds of the piece itself, on a loop */
+        const pw = 506, ph = 508, pxl = X(478, pw), py = 108; g.fillStyle = room.soft; rr(g, pxl, py, pw, ph, 22); g.fill();
+        g.textAlign = 'start'; g.textBaseline = 'top'; g.direction = R ? 'rtl' : 'ltr';
+        if (d && LOOP[room.taste]) { g.save(); rr(g, pxl, py, pw, ph, 22); g.clip(); LOOP[room.taste](g, d, pxl, py, pw, ph, now, room, R); g.restore(); }
+      }); redraw.push(scr.paint); SCREENS.push({ paint: scr.paint, at: s.screen });
       const sm = plane(3.12, 1.95, flat(0xffffff, { map: scr.tex }), 0, 1.95, 0.052, 0, k); sm.userData.station = i; sm.userData.open = 1; clickable.push(sm);
       /* the mat to stand on and the light on it */
       const rug = new THREE.Mesh(new THREE.CircleGeometry(1.45, 40), flat(acc, { transparent: true, opacity: 0.22, depthWrite: false })); rug.rotation.x = -Math.PI / 2; rug.position.set(s.spot[0], 0.013, s.spot[1]); rug.userData.station = i; scene.add(rug); clickable.push(rug);
@@ -602,7 +681,7 @@ function create(o) {
 
   /* ---------- the visitor ---------- */
   const me = { x: ST[0].spot[0], z: ST[0].spot[1], yaw: ST[0].yaw, pitch: -0.02, target: null, going: null, turnTo: null, bob: 0, dist: 0 };
-  const keys = {}; let active = false, paused = false, running = true, near = -2, impulse = 0, wallNear = -1;
+  const keys = {}; let active = false, paused = false, running = true, near = -2, impulse = 0, wallNear = -1, scrT = 0, scrN = 0;
   function resolve(p) {
     p.x = Math.max(HALL.x0 + 0.7, Math.min(HALL.x1 - 0.7, p.x)); p.z = Math.max(HALL.z0 + 0.7, Math.min(HALL.z1 - 0.7, p.z));
     for (let i = 0; i < obstacles.length; i++) { const c = obstacles[i], dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < c.r) { const k = c.r / (d || 0.001); p.x = c.x + dx * k; p.z = c.z + dz * k; } }
@@ -689,6 +768,13 @@ function create(o) {
     TALK.forEach((p) => { walkPose(p, 0, dt); const k = Math.max(0, Math.sin(T * 0.7 + p.ph)); p.armR.rotation.x = -k * (0.7 + Math.sin(T * 5 + p.ph) * 0.18); p.armL.rotation.x = -Math.max(0, Math.sin(T * 0.5 + p.ph + 2)) * 0.35; });
     ST.forEach((s, i) => { if (s.ring) { const k = 1 + Math.sin(T * 2 + i) * 0.035; s.ring.scale.set(k, k, 1); s.ring.material.opacity = i === near ? 1 : 0.55; s.cone.material.opacity = i === near ? 0.12 : 0.05; } });
     if (mark.visible) { const k = 1 + Math.sin(T * 7) * 0.12; mark.scale.set(k, k, 1); }
+    /* the screens play their loops: the nearest one smoothly, the others a few times a second */
+    if (!o.calm && SCREENS.length) {
+      scrT += dt; if (scrT > (mobile ? 0.2 : 0.11)) {
+        scrT = 0; scrN++; let best = 0, bd = 1e9; SCREENS.forEach((sc, k) => { const d = Math.hypot(sc.at[0] - me.x, sc.at[1] - me.z); if (d < bd) { bd = d; best = k; } });
+        if (scrN % 4 === 3) SCREENS[(best + 1 + (scrN >> 2) % (SCREENS.length - 1)) % SCREENS.length].paint(); else SCREENS[best].paint();
+      }
+    }
     /* the walls: strips going up, the gaps that wait for one, the printer, the one still pasting */
     let wn = -1, wd = 2.4;
     BIG.forEach((b, i) => {

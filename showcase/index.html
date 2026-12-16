@@ -923,7 +923,7 @@ html[lang="ar"] #bubble b{letter-spacing:0}
       if (!$('gl').clientHeight) throw new Error('no room for the canvas');
       H3 = window.CP_HALL3D.create({
         canvas: $('gl'), bubble: $('bubble'), rooms: C.rooms, windows: SKY.map(function (k, i) { return windowSvg(i); }),
-        text: screenText, banner: function () { return { eyebrow: t.eyebrow }; }, lang: function () { return lang; }, calm: reduce,
+        text: screenText, taste: function (i) { return tt[C.rooms[i - 1].taste]; }, banner: function () { return { eyebrow: t.eyebrow }; }, lang: function () { return lang; }, calm: reduce,
         logo: window.CP_LOGO || '',
         roll: function (i) { var r = C.rooms[i - 1], rt = t.rooms[r.id]; return { num: t.room + ' 0' + i, title: rt.title, text: rt.wall, meta: rt.kind + ' · ' + rt.time }; },
         labels: function () { return { welcome: t.welcome, exit: t.exit, eyebrow: t.eyebrow, lede: t.lede, story: t.storyLabel, watch: t.watchIg, noteAsk: t.noteAsk, tagline: (C.tagline || {})[lang] || (C.tagline || {}).en || '' }; },
