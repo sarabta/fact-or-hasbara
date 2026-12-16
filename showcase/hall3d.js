@@ -32,8 +32,6 @@ function supported() {
 
 function create(o) {
   const mobile = Math.min(window.innerWidth, window.innerHeight) < 700;
-  /* on an upright phone the view is narrow, so the visitor stands further back from each screen */
-  if (window.innerWidth / window.innerHeight < 0.8) ST.forEach((s) => { if (s.screen) s.spot = [s.spot[0], s.screen[1] > 0 ? 0.9 : -0.9]; });
   const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -344,9 +342,9 @@ function create(o) {
       }); redraw.push(scr.paint); SCREENS.push({ paint: scr.paint, at: s.screen });
       const sm = plane(3.12, 1.95, flat(0xffffff, { map: scr.tex }), 0, 1.95, 0.052, 0, k); sm.userData.station = i; sm.userData.open = 1; clickable.push(sm);
       /* where to stand */
-      const rug = new THREE.Mesh(new THREE.CircleGeometry(1.45, 40), flat(acc, { transparent: true, opacity: 0.1, depthWrite: false })); rug.rotation.x = -Math.PI / 2; rug.position.set(s.spot[0], 0.013, s.spot[1]); rug.userData.station = i; scene.add(rug); clickable.push(rug);
+      const rug = new THREE.Mesh(new THREE.CircleGeometry(1.45, 40), flat(acc, { transparent: true, opacity: 0.1, depthWrite: false })); rug.rotation.x = -Math.PI / 2; rug.position.set(s.spot[0], 0.013, s.spot[1]); rug.userData.station = i; scene.add(rug); clickable.push(rug); s.rug = rug;
       const ring = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.53, 48), flat(acc, { transparent: true, opacity: 0.7, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(s.spot[0], 0.014, s.spot[1]); scene.add(ring); s.ring = ring;
-      for (let dx = -1.15; dx <= 1.16; dx += 1.15) obstacles.push({ x: s.screen[0] + dx, z: s.screen[1], r: 0.8 });
+      for (let dx = -1.15; dx <= 1.16; dx += 1.15) obstacles.push({ x: s.screen[0] + dx, z: s.screen[1], r: 0.8, wide: 2.4 });
     } else if (s.desk) {
       box(0.9, 1.02, 2.6, navyM, s.desk[0], 0.51, s.desk[1]); box(1.0, 0.06, 2.8, timberM, s.desk[0], 1.05, s.desk[1]);
       const t = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#002856'; g.fillRect(0, 0, w, h); drawPlus(g, 40, 48, 160, '#00AEAC'); g.fillStyle = '#FFFFFF'; font(g, 54, 700); g.textBaseline = 'middle'; g.direction = rtl() ? 'rtl' : 'ltr'; g.textAlign = 'center'; g.fillText(o.labels().exit, 350, 128, 270); }); redraw.push(t.paint);
@@ -454,13 +452,13 @@ function create(o) {
   function words(side, u, y, cols, rows, getText, story, opt) {
     const ws = wordSheets(cols, rows, true, getText, Math.round(u * 31 + y * 17) + 5, opt), g = onWall(side, u, y, (opt && opt.depth) || 0); g.rotation.z = (opt && opt.tilt) || 0;
     under(g, ws.w, ws.h); const p = plane(ws.w, ws.h, flat(0xffffff, { map: ws.tex, transparent: true, alphaTest: 0.02 }), 0, 0, 0, 0, g);
-    if (story != null && byId[story] != null) { const pk = PRINTS.length; PRINTS.push({ j: byId[story], id: story, words: true, spot: standAt(side, u, 3.2) }); p.userData.print = pk; clickable.push(p); } return g;
+    if (story != null && byId[story] != null) { const pk = PRINTS.length; PRINTS.push({ j: byId[story], id: story, words: true, side, u, back: 3.2, spot: standAt(side, u, 3.2) }); p.userData.print = pk; clickable.push(p); } return g;
   }
   /* a colour print the size it left the printer, held by tape */
   const PRINTS = [];
   function print(side, u, y, wM, story, opt) {
     const j = byId[story]; if (j == null) return; const st = stories[j], src = (opt && opt.img) || st.img; if (!src) return;
-    const pk = PRINTS.length; PRINTS.push({ j, id: st.id, spot: standAt(side, u, (opt && opt.back) || 2.5) });
+    const pk = PRINTS.length; PRINTS.push({ j, id: st.id, side, u, back: (opt && opt.back) || 2.5, spot: standAt(side, u, (opt && opt.back) || 2.5) });
     const r = rnd(j * 97 + Math.round(u * 13) + 3), g = onWall(side, u, y, (opt && opt.depth) || 1); g.rotation.z = opt && opt.tilt != null ? opt.tilt : (r() - 0.5) * 0.075;
     const tex = new THREE.Texture(); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const im = pic(src, () => {
@@ -493,7 +491,7 @@ function create(o) {
     const hole = plane(gw, SH, flat(0xffffff, { map: ht.tex, transparent: true, depthWrite: false }), gx, gy, 0.003, 0, g);
     const ws = wordSheets(n, 1, false, () => opt.words(st), 77 + j, { lines: opt.lines || 2, center: !opt.line, fixed: true });
     const strip = plane(ws.w, ws.h, flat(0xffffff, { map: ws.tex, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide }), 0, 0, 0, 0, g);
-    const b = { j, id: st.id, g, strip, hole, pasted: false, anim: 0, spot: standAt(side, u + (opt.spotShift || 0), 3.5),
+    const b = { j, id: st.id, g, strip, hole, pasted: false, anim: 0, side, u: u + (opt.spotShift || 0), spot: standAt(side, u + (opt.spotShift || 0), 3.5),
       from: { x: gx + (opt.lay || 0.25), y: -h / 2 - y0 + 0.09, z: 0.36, rx: -1.22, rz: opt.layTilt == null ? 0.16 : opt.layTilt }, to: { x: gx, y: gy, z: 0.006, rx: 0, rz: opt.crook == null ? 0.013 : opt.crook } };
     [body, hole, strip].forEach((m) => { m.userData.big = BIG.length; clickable.push(m); }); BIG.push(b); return b;
   }
@@ -587,17 +585,17 @@ function create(o) {
 
   /* ---------- the visitor ---------- */
   const me = { x: ST[0].spot[0], z: ST[0].spot[1], yaw: ST[0].yaw, pitch: -0.02, target: null, going: null, turnTo: null, bob: 0, dist: 0 };
-  const keys = {}; let active = false, paused = false, running = true, near = -2, impulse = 0, wallNear = -1, scrT = 0, scrN = 0;
+  const keys = {}; let active = false, paused = false, running = true, near = -2, impulse = 0, wallNear = -1, scrT = 0, scrN = 0, stickF = 0, stickT = 0;
   function resolve(p) {
-    p.x = Math.max(HALL.x0 + 0.7, Math.min(HALL.x1 - 0.7, p.x)); p.z = Math.max(HALL.z0 + 0.7, Math.min(HALL.z1 - 0.7, p.z));
-    for (let i = 0; i < obstacles.length; i++) { const c = obstacles[i], dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < c.r) { const k = c.r / (d || 0.001); p.x = c.x + dx * k; p.z = c.z + dz * k; } }
+    const m = portrait ? 2.2 : 0.7; p.x = Math.max(HALL.x0 + m, Math.min(HALL.x1 - m, p.x)); p.z = Math.max(HALL.z0 + m, Math.min(HALL.z1 - m, p.z));
+    for (let i = 0; i < obstacles.length; i++) { const c = obstacles[i], cr = portrait && c.wide ? c.wide : c.r, dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < cr) { const k = cr / (d || 0.001); p.x = c.x + dx * k; p.z = c.z + dz * k; } }
   }
-  function goTo(i, open) { const s = ST[i]; if (!s) return; const k = STOPS.findIndex((q) => q.st === i); if (k >= 0) stopAt = k; active = true; me.target = { x: s.spot[0], z: s.spot[1] }; me.going = { i, open: !!open }; me.turnTo = null; mark.visible = false; }
+  function goTo(i, open) { const s = ST[i]; if (!s) return; const k = STOPS.findIndex((q) => q.st === i); if (k >= 0) stopAt = k; active = true; me.target = { x: s.spot[0], z: s.spot[1] }; me.going = { i, open: !!open }; me.turnTo = null; me.pitchTo = portrait && s.screen ? -0.05 : 0.02; mark.visible = false; }
 
-  function walkTo(p, cb) { active = true; me.target = { x: p.x, z: p.z }; me.going = { yaw: p.yaw, cb, stuck: 0 }; me.turnTo = null; mark.visible = false; }
-  function actBig(i) { const b = BIG[i]; if (!b || b.anim) return; const n = STOPS.findIndex((q) => q.big === i); if (n >= 0) stopAt = n; if (o.onLeave) o.onLeave(); if (b.pasted) { walkTo(b.spot, () => { if (o.onStory) o.onStory(b.j); }); return; } walkTo(b.spot, () => { if (!b.pasted && !b.anim) { b.anim = 0.0001; if (o.onPasteStart) o.onPasteStart(b.j); } }); }
+  function walkTo(p, cb, tilt) { active = true; me.target = { x: p.x, z: p.z }; me.going = { yaw: p.yaw, cb, stuck: 0 }; me.turnTo = null; me.pitchTo = tilt == null ? 0.02 : tilt; mark.visible = false; }
+  function actBig(i) { const b = BIG[i]; if (!b || b.anim) return; const n = STOPS.findIndex((q) => q.big === i); if (n >= 0) stopAt = n; if (o.onLeave) o.onLeave(); if (b.pasted) { walkTo(b.spot, () => { if (o.onStory) o.onStory(b.j); }, portrait ? -0.26 : 0.04); return; } walkTo(b.spot, () => { if (!b.pasted && !b.anim) { b.anim = 0.0001; if (o.onPasteStart) o.onPasteStart(b.j); } }); }
   function actPrinter() { walkTo(noteSpot, () => { if (o.onPrinter) o.onPrinter(); }); }
-  function actPrint(k) { const p = PRINTS[k]; if (!p) return; const n = STOPS.findIndex((q) => q.p === p); if (n >= 0) stopAt = n; if (o.onLeave) o.onLeave(); walkTo(p.spot, () => { if (o.onStory) o.onStory(p.j); }); }
+  function actPrint(k) { const p = PRINTS[k]; if (!p) return; const n = STOPS.findIndex((q) => q.p === p); if (n >= 0) stopAt = n; if (o.onLeave) o.onLeave(); walkTo(p.spot, () => { if (o.onStory) o.onStory(p.j); }, portrait ? -0.3 : 0.02); }
   /* one path through the hall: Keep walking goes to the next stop on it, work by work */
   const STOPS = []; let stopAt = 0;
   const sSt = (i) => STOPS.push({ st: i }), sBig = (id) => { const k = BIG.findIndex((b) => b.id === id); if (k >= 0) STOPS.push({ big: k }); };
@@ -607,10 +605,20 @@ function create(o) {
   function step(dir) {
     const n = Math.max(0, Math.min(STOPS.length - 1, stopAt + dir)); if (n === stopAt) return n; stopAt = n; const q = STOPS[n]; if (o.onLeave) o.onLeave();
     if (q.st != null) goTo(q.st, false);
-    else if (q.p) walkTo(q.p.spot, () => { if (o.onStory) o.onStory(q.p.j); });
-    else if (q.big != null) { const b = BIG[q.big]; walkTo(b.spot, () => { if (b.pasted && o.onStory) o.onStory(b.j); }); }
-    else walkTo(noteSpot, () => {});
+    else if (q.p) walkTo(q.p.spot, () => { if (o.onStory) o.onStory(q.p.j); }, portrait ? -0.3 : 0.02);
+    else if (q.big != null) { const b = BIG[q.big]; walkTo(b.spot, () => { if (b.pasted && o.onStory) o.onStory(b.j); }, portrait ? (b.pasted ? -0.26 : -0.1) : 0.04); }
+    else walkTo(noteSpot, () => {}, portrait ? -0.06 : 0);
     return n;
+  }
+  /* An upright phone sees a narrow slice of the hall. There the visitor stands further back from
+     every screen and print, and cannot walk right up against a wall or a screen. */
+  let portrait = false, placed = false; const SPOT0 = ST.map((s) => s.spot.slice());
+  function place() {
+    portrait = (o.canvas.clientWidth || window.innerWidth) / (o.canvas.clientHeight || window.innerHeight || 1) < 0.8;
+    ST.forEach((s, i) => { s.spot = s.screen && portrait ? [SPOT0[i][0], s.screen[1] > 0 ? -0.7 : 0.7] : SPOT0[i].slice(); if (s.rug) { s.rug.position.set(s.spot[0], 0.013, s.spot[1]); s.ring.position.set(s.spot[0], 0.014, s.spot[1]); } });
+    PRINTS.forEach((p) => { p.spot = standAt(p.side, p.u, p.back + (portrait ? 1.6 : 0)); });
+    BIG.forEach((b) => { b.spot = standAt(b.side, b.u, portrait ? 5.8 : 3.5); });
+    const n = standAt('n', PRN.x + 0.1, portrait ? 4.8 : 3.1); noteSpot.x = n.x; noteSpot.z = n.z;
   }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let drag = null;
@@ -618,7 +626,7 @@ function create(o) {
   o.canvas.addEventListener('pointermove', (e) => {
     if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
     if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 7) drag.moved = true;
-    if (drag.moved) { const k = 0.0042 * (e.pointerType === 'touch' ? 1.35 : 1); me.yaw += dx * k; me.pitch = Math.max(-0.6, Math.min(0.5, me.pitch + dy * k)); me.turnTo = null; }
+    if (drag.moved) { const k = 0.0042 * (e.pointerType === 'touch' ? 1.35 : 1); me.yaw += dx * k; me.pitch = Math.max(-0.6, Math.min(0.5, me.pitch + dy * k)); me.turnTo = null; me.pitchTo = null; }
   });
   const up = (e) => {
     if (!drag) return; const d = drag; drag = null; if (d.moved || performance.now() - d.t > 600 || paused) return;
@@ -627,9 +635,9 @@ function create(o) {
     if (hit && hit.object.userData.big != null) return actBig(hit.object.userData.big);
     if (hit && hit.object.userData.printer) return actPrinter();
     if (hit && hit.object.userData.print != null) return actPrint(hit.object.userData.print);
-    if (hit) return goTo(hit.object.userData.station, !!hit.object.userData.open);          /* only the screen itself opens; the circle and the guide just bring you there */
+    if (hit) { if (o.onLeave) o.onLeave(); return goTo(hit.object.userData.station, !!hit.object.userData.open); }          /* only the screen itself opens; the circle and the guide just bring you there */
     const f = ray.intersectObject(floor, false)[0];
-    if (f) { const p = { x: f.point.x, z: f.point.z }; resolve(p); me.target = p; me.going = null; me.turnTo = null; mark.position.set(p.x, 0.02, p.z); mark.visible = true; }
+    if (f) { if (o.onLeave) o.onLeave(); const p = { x: f.point.x, z: f.point.z }; resolve(p); me.target = p; me.going = null; me.turnTo = null; mark.position.set(p.x, 0.02, p.z); mark.visible = true; }
   };
   o.canvas.addEventListener('pointerup', up); o.canvas.addEventListener('pointercancel', () => { drag = null; });
   o.canvas.addEventListener('wheel', (e) => { if (!active || paused) return; e.preventDefault(); impulse = Math.max(-1, Math.min(1, impulse - e.deltaY * 0.004)); }, { passive: false });
@@ -638,7 +646,7 @@ function create(o) {
   window.addEventListener('keyup', (e) => { const k = MOVE[(e.key || '').toLowerCase()]; if (k) keys[k] = false; });
   window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
-  function resize() { const w = o.canvas.clientWidth || window.innerWidth, h = o.canvas.clientHeight || window.innerHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.8 ? 84 : w / h < 1.3 ? 68 : 60; camera.updateProjectionMatrix(); }
+  function resize() { const w = o.canvas.clientWidth || window.innerWidth, h = o.canvas.clientHeight || window.innerHeight; if (!w || !h) return; renderer.setSize(w, h, false); if ((w / h < 0.8) !== portrait || !placed) { placed = true; place(); } camera.aspect = w / h; camera.fov = w / h < 0.8 ? 84 : w / h < 1.3 ? 68 : 60; camera.updateProjectionMatrix(); }
   window.addEventListener('resize', resize); resize();
 
   function frame() {
@@ -647,8 +655,8 @@ function create(o) {
     let moving = 0;
     if (!active) me.yaw = ST[0].yaw + (o.calm ? 0 : Math.sin(T * 0.25) * 0.22);          /* before the visitor walks in: a slow look round */
     else if (!paused) {
-      const turn = (keys.tl ? 1 : 0) - (keys.tr ? 1 : 0); if (turn) { me.yaw += turn * dt * 1.9; me.turnTo = null; }
-      let f = (keys.f ? 1 : 0) - (keys.b ? 1 : 0) + impulse, s = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); impulse *= Math.pow(0.02, dt);
+      const turn = (keys.tl ? 1 : 0) - (keys.tr ? 1 : 0) + stickT; if (turn) { me.yaw += turn * dt * 1.9; me.turnTo = null; }
+      let f = (keys.f ? 1 : 0) - (keys.b ? 1 : 0) + impulse + stickF, s = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); impulse *= Math.pow(0.02, dt);
       const p = { x: me.x, z: me.z };
       if (Math.abs(f) > 0.02 || s) {
         me.target = null; me.going = null; mark.visible = false; const sp = 3.3 * dt;
@@ -665,16 +673,17 @@ function create(o) {
       if (me.target && moving < 0.0005 && !me.going) { me.target = null; mark.visible = false; }      /* blocked by something */
       if (me.target && me.going && me.going.cb && moving < 0.0005) { me.going.stuck += dt; if (me.going.stuck > 0.8) { me.target = null; me.turnTo = me.going.yaw; } }
       if (me.turnTo != null) {
-        let dy = me.turnTo - me.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); me.yaw += dy * Math.min(1, dt * 5); me.pitch += (0.02 - me.pitch) * Math.min(1, dt * 5);
+        let dy = me.turnTo - me.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); me.yaw += dy * Math.min(1, dt * 5);
         if (Math.abs(dy) < 0.03) { me.turnTo = null; const g = me.going; me.going = null; if (g) { if (g.cb) g.cb(); else o.onArrive(g.i, g.open); } }
       }
       if (moving > 0.001) { me.bob += moving * 2.6; me.dist += moving; if (me.dist > 0.78) { me.dist = 0; o.onStep(); } }
     }
     camera.position.set(me.x, EYE + (moving > 0.001 && !o.calm ? Math.sin(me.bob) * 0.032 : 0), me.z);
+    if (me.pitchTo != null && !drag && !me.target) { me.pitch += (me.pitchTo - me.pitch) * Math.min(1, dt * 4); if (Math.abs(me.pitchTo - me.pitch) < 0.004) me.pitchTo = null; }
     camera.rotation.set(0, 0, 0); camera.rotateY(me.yaw); camera.rotateX(me.pitch);
 
     /* which station is the visitor standing at */
-    let n = -1, nd = 2.3; if (active) ST.forEach((s, i) => { const d = Math.hypot(s.spot[0] - me.x, s.spot[1] - me.z); if (d < nd) { nd = d; n = i; } });
+    let n = -1, nd = portrait ? 1.4 : 2.3; if (active) ST.forEach((s, i) => { const d = Math.hypot(s.spot[0] - me.x, s.spot[1] - me.z); if (d < nd) { nd = d; n = i; } });
     if (n !== near) { near = n; if (n >= 0 && !me.going) { const k = STOPS.findIndex((q) => q.st === n); if (k >= 0) stopAt = k; } o.onNear(n); }          /* wandering into a screen's circle moves the place in the sequence; passing through on the way elsewhere does not */
 
     ST.forEach((s, i) => { if (s.ring) { const k = 1 + Math.sin(T * 2 + i) * 0.035; s.ring.scale.set(k, k, 1); s.ring.material.opacity = i === near ? 0.9 : 0.4; } });
@@ -690,7 +699,7 @@ function create(o) {
     let wn = -1, wd = 2.4;
     BIG.forEach((b, i) => {
       if (b.anim) { b.anim = Math.min(1, b.anim + dt / 1.15); poseStrip(b, b.anim); if (b.anim >= 1) { b.anim = 0; b.pasted = true; b.hole.visible = false; if (o.onPaste) o.onPaste(b.j); } }
-      if (!b.pasted) { b.hole.material.opacity = 0.62 + Math.sin(T * 3 + i) * 0.3; const d = Math.hypot(b.spot.x - me.x, b.spot.z - me.z); if (active && d < wd && Math.cos(me.yaw - b.spot.yaw) > 0.25) { wd = d; wn = i; } }          /* near it and turned toward it */
+      if (!b.pasted) { b.hole.material.opacity = 0.62 + Math.sin(T * 3 + i) * 0.3; const fx = -Math.sin(b.spot.yaw), fz = -Math.cos(b.spot.yaw), back = portrait ? 5.8 : 3.5, along = Math.max(0, Math.min(back, (me.x - b.spot.x) * fx + (me.z - b.spot.z) * fz)), d = Math.hypot(b.spot.x + fx * along - me.x, b.spot.z + fz * along - me.z); if (active && d < wd && Math.cos(me.yaw - b.spot.yaw) > 0.25) { wd = d; wn = i; } }          /* anywhere between the standing place and the print, turned toward it */
     });
     const pd = Math.hypot(noteSpot.x - me.x, noteSpot.z - me.z); if (active && pd < 2.1 && pd < wd) wn = 99;
     if (wn !== wallNear) { wallNear = wn; if (o.onWallNear) o.onWallNear(wn < 0 ? -1 : wn === 99 ? -2 : BIG[wn].j, wn >= 0 && wn < 99 && !BIG[wn].pasted); }
@@ -705,13 +714,14 @@ function create(o) {
 
   return {
     goTo, refresh, resize, walkTo, setNote, step, sync: syncWall,
+    stick(f, t) { stickF = paused ? 0 : f * 0.85; stickT = paused ? 0 : t * 0.75; },
     stop() { return { at: stopAt, of: STOPS.length }; },
     teleport(x, z, yaw, pitch) { me.x = x; me.z = z; if (yaw != null) me.yaw = yaw; if (pitch != null) me.pitch = pitch; me.target = null; me.going = null; me.turnTo = null; },
     act() { if (wallNear === 99) actPrinter(); else if (wallNear >= 0) actBig(wallNear); return wallNear >= 0; },
     wall() { return BIG.map((b) => ({ id: b.id, pasted: b.pasted, spot: b.spot })); }, notePlace() { return noteSpot; },
     enter() { active = true; },
     reset() { active = false; paused = false; me.x = ST[0].spot[0]; me.z = ST[0].spot[1]; me.yaw = ST[0].yaw; me.pitch = -0.02; me.target = null; me.going = null; me.turnTo = null; near = -2; wallNear = -1; stopAt = 0; syncWall(); },
-    setPaused(v) { paused = !!v; for (const k in keys) keys[k] = false; drag = null; },
+    setPaused(v) { paused = !!v; for (const k in keys) keys[k] = false; drag = null; stickF = stickT = 0; },
     setRunning(v) { running = !!v; if (running) clock.getDelta(); },
     near() { return near; },
     debug() { return { x: +me.x.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2), near, active, paused, wallNear, stop: stopAt }; }
